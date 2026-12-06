@@ -47,7 +47,7 @@ EOF
 ### Option 2 — Build Native Rust Binary (~2.8 MB)
 
 ```bash
-git clone https://github.com/beiming/beiming-forma.git
+git clone https://github.com/JuHaoLi/beiming-forma.git
 cd beiming-forma
 cargo build --release
 ./target/release/beiming-forma eval --strict --out flange.glb --render flange.png --draw flange.svg <<'EOF'
@@ -201,7 +201,8 @@ Start from the [**Documentation Hub (`docs/README.md`)**](docs/README.md) or jum
 | CLI flags, exit codes, and native vs WASM parity                   | [Reference: CLI (`beiming-forma` and `beiming-forma-3d`)](docs/reference/cli.md)                                     |
 | `Forma-Pipe`, `Forma-DSL`, units, and format matrix                | [Reference: Language, units, and formats](docs/reference/language-and-formats.md)                    |
 | MCP schemas, JS/TS/Edge API, and HTTP endpoints & limits           | [Reference: MCP, JS/TS/Edge, and HTTP APIs](docs/reference/apis.md)                                  |
-| Design rationale, 6-crate workspace, and transactional kernel      | [Why Forma exists](docs/explanation/why-forma.md) · [Architecture](docs/explanation/architecture.md) |
+| Frozen name correspondence: crates, bins, npm, skill, docs         | [Reference: Naming correspondence](docs/reference/naming.md)                                        |
+| Design rationale, 7-crate workspace, and transactional kernel      | [Why Forma exists](docs/explanation/why-forma.md) · [Architecture](docs/explanation/architecture.md) |
 
 ---
 

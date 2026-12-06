@@ -62,7 +62,7 @@ If the person wants a persistent local CLI without `npx` startup overhead, ask b
 Ask the person where to clone the repo (suggest `~/src/forma`). If that directory already exists, ask before touching or updating it.
 
 ```sh
-git clone https://github.com/beiming/beiming-forma.git ~/src/forma
+git clone https://github.com/JuHaoLi/beiming-forma.git ~/src/forma
 cd ~/src/forma && cargo build --release
 ```
 

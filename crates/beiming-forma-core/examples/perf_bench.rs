@@ -1,5 +1,5 @@
 //! Microsecond-precision kernel benchmark & manifold invariant check.
-//! Run with: cargo run --release -p forma-core --example perf_bench
+//! Run with: cargo run --release -p beiming-forma-core --example perf_bench
 
 use beiming_forma_core::boolean::BoolOp;
 use beiming_forma_core::export::write_glb_bytes;
