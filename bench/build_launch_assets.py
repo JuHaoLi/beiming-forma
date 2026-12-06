@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-FORMA_BIN = ROOT / "target/release/forma"
+FORMA_BIN = ROOT / "target/release/beiming-forma"
 OUT_DIR = ROOT / "assets/launch"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

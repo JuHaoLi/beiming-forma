@@ -11,9 +11,9 @@ Orchestrates 3 tracks in round-robin slices (default `--schedule round-robin --s
 or sequentially (`--schedule sequential`), or individually via `--tracks 1,2,3`:
 
   Track 1 — Kernel Speed & Multi-Part Session Autoresearch (`--t1-plateau 60 --t1-max-rounds 500`)
-    - Benchmarks BOTH `cargo run --release -p forma-core --example perf_bench`
+    - Benchmarks BOTH `cargo run --release -p beiming-forma-core --example perf_bench`
       (`TOTAL SUITE SCORE` ms) AND a stateful 10-part assembly session
-      (`forma eval --strict --scene --out ... --render ...`) measuring eval +
+      (`beiming-forma eval --strict --scene --out ... --render ...`) measuring eval +
       observe + multi-part GLB/PNG export latency.
     - Enforces a strict byte-exact GLB & PNG determinism gate + invariant & volume parity.
     - Runs evolutionary parameter/threshold search across tunable kernel knobs
@@ -26,7 +26,7 @@ or sequentially (`--schedule sequential`), or individually via `--tracks 1,2,3`:
       0 invariant regressions, byte-identical GLB/PNG replay).
 
   Track 2 — Adversarial Geometry Soundness & Fuzz Autoresearch (`--t2-plateau 60 --t2-max-rounds 500`)
-    - Runs an evolutionary adversarial geometry stress suite via `forma eval --strict`:
+    - Runs an evolutionary adversarial geometry stress suite via `beiming-forma eval --strict`:
       1. Balanced ±45 deg diagonal fins
       2. 3+ radial fin arrays
       3. Micro-scale 1e-4 m nested/overlapping parts
@@ -38,16 +38,16 @@ or sequentially (`--schedule sequential`), or individually via `--tracks 1,2,3`:
       to `counterexamples/`. When `OPENROUTER_API_KEY` is set, rotates across active
       counterexamples to propose targeted patches against `boolean.rs`, `invariants.rs`,
       `ops.rs`, and `remesh.rs`, verified against BOTH the counterexample bank AND
-      `cargo test --release -p forma-core`.
+      `cargo test --release -p beiming-forma-core`.
 
   Track 3 — Agent-Pilot Token Efficiency & 1-Shot Accuracy Autoresearch (`--t3-plateau 50 --t3-max-rounds 300`)
-    - Offline deterministic token-budget & error-scent scoring: `forma spec` token count,
+    - Offline deterministic token-budget & error-scent scoring: `beiming-forma spec` token count,
       progressive `--topic` tokens, `Scene::observe` multi-part verbosity, GBNF grammar
       size/rules/states, CLI/MCP latency, and an 8-case error-scent quality battery.
     - Online 1-shot accuracy hill-climbing (when `OPENROUTER_API_KEY` is set): evaluates
       `bench/eval_complex_abc.py` tasks and hill-climbs on `SPEC_PIPE` / error hints /
       progressive topics maximizing `1-shot WT=ok + IoU` per token, gated by
-      `cargo test --release -p forma-lang`.
+      `cargo test --release -p beiming-forma-lang`.
 
 Usage:
   python3 bench/colab_autoresearch_w4.py --dry-run --tracks 1,2,3
@@ -83,8 +83,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET_DIR = Path(os.environ.get("CARGO_TARGET_DIR") or (ROOT / "target"))
-FORMA_BIN = TARGET_DIR / "release" / "forma"
-FORMA_MCP_BIN = TARGET_DIR / "release" / "forma-mcp"
+FORMA_BIN = TARGET_DIR / "release" / "beiming-forma"
+FORMA_MCP_BIN = TARGET_DIR / "release" / "beiming-forma-mcp"
 DEFAULT_LOG_PATH = ROOT / "bench" / "results" / "w4_autoresearch_log.jsonl"
 DEFAULT_PATCHES_DIR = ROOT / "bench" / "results" / "w4_patches"
 
@@ -205,9 +205,9 @@ class FileTransaction:
 # ---------------------------------------------------------------------------
 
 def build_forma(include_mcp: bool = False) -> Tuple[bool, str]:
-    pkgs = ["-p", "forma-cli"]
+    pkgs = ["-p", "beiming-forma-cli"]
     if include_mcp:
-        pkgs.extend(["-p", "forma-mcp"])
+        pkgs.extend(["-p", "beiming-forma-mcp"])
     p = subprocess.run(
         ["cargo", "build", "--release", *pkgs],
         cwd=str(ROOT),
@@ -219,7 +219,7 @@ def build_forma(include_mcp: bool = False) -> Tuple[bool, str]:
     return (p.returncode == 0), p.stderr[-1500:]
 
 
-def run_rust_tests(package: str = "forma-core") -> Tuple[bool, str]:
+def run_rust_tests(package: str = "beiming-forma-core") -> Tuple[bool, str]:
     p = subprocess.run(
         ["cargo", "test", "--release", "-p", package, "--", "--test-threads=1"],
         cwd=str(ROOT),
@@ -233,7 +233,7 @@ def run_rust_tests(package: str = "forma-core") -> Tuple[bool, str]:
 
 def run_perf_bench() -> Tuple[bool, Dict[str, float], str]:
     p = subprocess.run(
-        ["cargo", "run", "--release", "-p", "forma-core", "--example", "perf_bench"],
+        ["cargo", "run", "--release", "-p", "beiming-forma-core", "--example", "perf_bench"],
         cwd=str(ROOT),
         env=cargo_env(),
         text=True,
@@ -432,7 +432,7 @@ def propose_llm_patch(
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/beiming/forma",
+            "HTTP-Referer": "https://github.com/JuHaoLi/beiming-forma",
             "X-Title": "forma-w4-autoresearch",
         },
         method="POST",
@@ -526,113 +526,113 @@ TRACK1_KNOBS: List[KernelKnob] = [
     # boolean.rs BVH & batch parameters
     KernelKnob(
         "tri_bvh_max_leaf",
-        "crates/forma-core/src/boolean.rs",
+        "crates/beiming-forma-core/src/boolean.rs",
         r"(if count <= )(\d+)(\s*\{\s*\n\s*return node_idx;)",
         2, 16, True,
     ),
     KernelKnob(
         "pt_bvh_max_leaf",
-        "crates/forma-core/src/boolean.rs",
+        "crates/beiming-forma-core/src/boolean.rs",
         r"(if count <= )(\d+)(\s*\{\s*\n\s*nodes\.push\(PtBvhNode)",
         4, 24, True,
     ),
     KernelKnob(
         "max_batch_tools",
-        "crates/forma-core/src/boolean.rs",
+        "crates/beiming-forma-core/src/boolean.rs",
         r"(const MAX_BATCH_TOOLS:\s*usize\s*=\s*)(\d+)(;)",
         2, 12, True,
     ),
     KernelKnob(
         "max_batch_faces",
-        "crates/forma-core/src/boolean.rs",
+        "crates/beiming-forma-core/src/boolean.rs",
         r"(const MAX_BATCH_FACES:\s*usize\s*=\s*)(\d+)(;)",
         96, 768, True,
     ),
     # uv.rs LSCM CG & packer knobs
     KernelKnob(
         "lscm_cg_max_iters_hi",
-        "crates/forma-core/src/uv.rs",
+        "crates/beiming-forma-core/src/uv.rs",
         r"(let max_iters = \(nf_dof \* 3\)\.clamp\(\d+,\s*)(\d+)(\);)",
         160, 640, True,
     ),
     KernelKnob(
         "lscm_cg_max_iters_lo",
-        "crates/forma-core/src/uv.rs",
+        "crates/beiming-forma-core/src/uv.rs",
         r"(let max_iters = \(nf_dof \* 3\)\.clamp\()(\d+)(,\s*\d+\);)",
         32, 120, True,
     ),
     KernelKnob(
         "uv_perm_trials",
-        "crates/forma-core/src/uv.rs",
+        "crates/beiming-forma-core/src/uv.rs",
         r"(let perm_trials:\s*usize\s*=\s*)(\d+)(;)",
         6, 40, True,
     ),
     KernelKnob(
         "uv_split_fill_thresh",
-        "crates/forma-core/src/uv.rs",
+        "crates/beiming-forma-core/src/uv.rs",
         r"(let split_fill_thresh:\s*f64\s*=\s*)([0-9.]+)(;)",
         0.68, 0.92, False,
     ),
     KernelKnob(
         "uv_split_gain_ratio",
-        "crates/forma-core/src/uv.rs",
+        "crates/beiming-forma-core/src/uv.rs",
         r"(let split_gain_ratio:\s*f64\s*=\s*)([0-9.]+)(;)",
         0.84, 0.98, False,
     ),
     # remesh.rs Taubin & volume calibration knobs
     KernelKnob(
         "taubin_lambda",
-        "crates/forma-core/src/remesh.rs",
+        "crates/beiming-forma-core/src/remesh.rs",
         r"(let taubin_lambda:\s*f64\s*=\s*)([0-9.]+)(;)",
         0.12, 0.48, False,
     ),
     KernelKnob(
         "taubin_mu",
-        "crates/forma-core/src/remesh.rs",
+        "crates/beiming-forma-core/src/remesh.rs",
         r"(let taubin_mu:\s*f64\s*=\s*-)([0-9.]+)(;)",
         0.14, 0.52, False,
     ),
     KernelKnob(
         "taubin_passes",
-        "crates/forma-core/src/remesh.rs",
+        "crates/beiming-forma-core/src/remesh.rs",
         r"(let taubin_passes:\s*usize\s*=\s*)(\d+)(;)",
         1, 3, True,
     ),
     KernelKnob(
         "vol_cal_gain",
-        "crates/forma-core/src/remesh.rs",
+        "crates/beiming-forma-core/src/remesh.rs",
         r"(let vol_cal_gain:\s*f64\s*=\s*)([0-9.]+)(;)",
         0.75, 1.10, False,
     ),
     # ops.rs QEM decimation knobs
     KernelKnob(
         "qem_aabb_pad",
-        "crates/forma-core/src/ops.rs",
+        "crates/beiming-forma-core/src/ops.rs",
         r"(let qem_aabb_pad:\s*f64\s*=\s*)([0-9.]+)(;)",
         0.08, 0.80, False,
     ),
     KernelKnob(
         "qem_len_pen",
-        "crates/forma-core/src/ops.rs",
+        "crates/beiming-forma-core/src/ops.rs",
         r"(let len_pen = \(pu - pv\)\.len_sq\(\) \* )([0-9.eE-]+)(;)",
         1e-12, 1e-8, False, True,
     ),
     # render.rs edge angle threshold
     KernelKnob(
         "render_edge_cos_deg",
-        "crates/forma-core/src/render.rs",
+        "crates/beiming-forma-core/src/render.rs",
         r"(let cos_thresh = )([0-9.]+)(f64\.to_radians\(\)\.cos\(\);)",
         18.0, 32.0, False,
     ),
 ]
 
 TRACK1_LLM_FILES = [
-    "crates/forma-core/src/boolean.rs",
-    "crates/forma-core/src/uv.rs",
-    "crates/forma-core/src/remesh.rs",
-    "crates/forma-core/src/ops.rs",
-    "crates/forma-core/src/render.rs",
-    "crates/forma-core/src/scene.rs",
+    "crates/beiming-forma-core/src/boolean.rs",
+    "crates/beiming-forma-core/src/uv.rs",
+    "crates/beiming-forma-core/src/remesh.rs",
+    "crates/beiming-forma-core/src/ops.rs",
+    "crates/beiming-forma-core/src/render.rs",
+    "crates/beiming-forma-core/src/scene.rs",
 ]
 
 
@@ -1233,14 +1233,14 @@ def load_counterexample_bank(ce_dir: Path) -> List[AdversarialCase]:
 def pick_t2_target_file(category: str, error_msg: str) -> str:
     err_l = error_msg.lower()
     if "remesh" in err_l or "voxel" in err_l:
-        return "crates/forma-core/src/remesh.rs"
+        return "crates/beiming-forma-core/src/remesh.rs"
     if "non-manifold" in err_l or "watertight" in err_l or "invariant" in err_l:
         if "boolean" in err_l or category in ("diagonal_45_fins", "radial_fin_arrays", "micro_scale_1e4", "curved_tool_csg"):
-            return "crates/forma-core/src/boolean.rs"
-        return "crates/forma-core/src/invariants.rs"
+            return "crates/beiming-forma-core/src/boolean.rs"
+        return "crates/beiming-forma-core/src/invariants.rs"
     if "bevel" in err_l or "shell" in err_l or "bisect" in err_l or "loft" in err_l:
-        return "crates/forma-core/src/ops.rs"
-    return "crates/forma-core/src/boolean.rs"
+        return "crates/beiming-forma-core/src/ops.rs"
+    return "crates/beiming-forma-core/src/boolean.rs"
 
 
 # ===========================================================================
@@ -1284,7 +1284,7 @@ ERROR_SCENT_BATTERY: List[Tuple[str, List[str], Optional[str], Tuple[str, ...]]]
 
 
 def probe_mcp_latency() -> Optional[float]:
-    """Measure forma-mcp JSON-RPC initialize + tools/list latency if binary exists."""
+    """Measure beiming-forma-mcp JSON-RPC initialize + tools/list latency if binary exists."""
     if not FORMA_MCP_BIN.exists():
         return None
     req1 = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "w4", "version": "1"}}})
@@ -1307,7 +1307,7 @@ def eval_track3_offline() -> Tuple[bool, Dict[str, Any]]:
     r_spec = subprocess.run([str(FORMA_BIN), "spec"], text=True, capture_output=True, timeout=15)
     spec_ms = (time.perf_counter() - t0) * 1000.0
     if r_spec.returncode != 0:
-        return False, {"error": f"forma spec failed: {r_spec.stderr[:200]}"}
+        return False, {"error": f"beiming-forma spec failed: {r_spec.stderr[:200]}"}
     spec_text = r_spec.stdout.strip()
     spec_tokens = count_tokens(spec_text)
 
@@ -1316,13 +1316,13 @@ def eval_track3_offline() -> Tuple[bool, Dict[str, Any]]:
     for topic in ("deform", "curves", "uv", "remesh", "scene"):
         rt = subprocess.run([str(FORMA_BIN), "spec", "--topic", topic], text=True, capture_output=True, timeout=15)
         if rt.returncode != 0:
-            return False, {"error": f"forma spec --topic {topic} failed: {rt.stderr[:160]}"}
+            return False, {"error": f"beiming-forma spec --topic {topic} failed: {rt.stderr[:160]}"}
         topic_tokens[topic] = count_tokens(rt.stdout.strip())
 
     # 3. GBNF grammar size / rules / production states
     r_gbnf = subprocess.run([str(FORMA_BIN), "spec", "--gbnf"], text=True, capture_output=True, timeout=15)
     if r_gbnf.returncode != 0:
-        return False, {"error": f"forma spec --gbnf failed: {r_gbnf.stderr[:160]}"}
+        return False, {"error": f"beiming-forma spec --gbnf failed: {r_gbnf.stderr[:160]}"}
     gbnf_text = r_gbnf.stdout
     gbnf_rules = len(re.findall(r"^[a-zA-Z0-9_-]+\s*::=", gbnf_text, re.MULTILINE))
     gbnf_alts = gbnf_text.count(" | ") + gbnf_rules
@@ -1408,7 +1408,7 @@ def eval_track3_online_1shot(api_key: str, model: str, max_tasks: int = 5) -> Tu
 
     r_spec = subprocess.run([str(FORMA_BIN), "spec"], text=True, capture_output=True, timeout=15)
     if r_spec.returncode != 0:
-        return False, {"error": "forma spec failed"}
+        return False, {"error": "beiming-forma spec failed"}
     spec_text = r_spec.stdout.strip()
     spec_tokens = count_tokens(spec_text)
 
@@ -1455,7 +1455,7 @@ def eval_track3_online_1shot(api_key: str, model: str, max_tasks: int = 5) -> Tu
                 headers={
                     "Authorization": f"Bearer {api_key}",
                     "Content-Type": "application/json",
-                    "HTTP-Referer": "https://github.com/beiming/forma",
+                    "HTTP-Referer": "https://github.com/JuHaoLi/beiming-forma",
                     "X-Title": "forma-w4-track3",
                 },
                 method="POST",
@@ -2157,14 +2157,14 @@ def run_track2(
                             and new_canon_res["failures"] <= best_snap["failures"]
                             and new_canon_res["panics"] == 0
                         ):
-                            ok_t, out_t = run_rust_tests("forma-core")
+                            ok_t, out_t = run_rust_tests("beiming-forma-core")
                             if ok_t:
                                 kept = True
                                 tx.commit()
                                 reason = (
                                     f"KEEP CEGAR FIX! bank {active_failures}->{new_bank_res['failures']} | "
                                     f"canon {new_canon_res['passed']}/{new_canon_res['total']} | "
-                                    f"forma-core tests PASS ({hyp[:55]})"
+                                    f"beiming-forma-core tests PASS ({hyp[:55]})"
                                 )
                                 active_failures = new_bank_res["failures"]
                                 best_snap = {k: v for k, v in new_canon_res.items() if k != "results"}
@@ -2173,7 +2173,7 @@ def run_track2(
                                 t2["plateau"] = 0
                                 ckpt.save_winning_patch(2, r_idx, label)
                             else:
-                                reason = f"forma-core test gate failed: {out_t.splitlines()[-1][:90]}"
+                                reason = f"beiming-forma-core test gate failed: {out_t.splitlines()[-1][:90]}"
                         else:
                             reason = (
                                 f"fix did not strictly reduce failures "
@@ -2294,8 +2294,8 @@ def run_track3(
         return False
 
     t3_targets = [
-        "crates/forma-lang/src/lib.rs",
-        "crates/forma-lang/src/pipeline.rs",
+        "crates/beiming-forma-lang/src/lib.rs",
+        "crates/beiming-forma-lang/src/pipeline.rs",
     ]
     history: List[str] = list(t3.get("history", []))[-24:]
     slice_done = 0
@@ -2326,7 +2326,7 @@ def run_track3(
                 objective=(
                     "Improve Forma-Pipe SPEC_PIPE clarity/compactness, progressive spec_topic docs, "
                     "or actionable error-hint diagnostics to maximize 1-shot WT=ok + IoU per token "
-                    "while keeping SPEC_PIPE <= 620 o200k tokens and all `forma-lang` tests passing."
+                    "while keeping SPEC_PIPE <= 620 o200k tokens and all `beiming-forma-lang` tests passing."
                 ),
                 metrics_summary=metrics_str,
                 history=history,
@@ -2355,9 +2355,9 @@ def run_track3(
             if not ok_b:
                 reason = f"compile err: {(err_b.splitlines()[-1] if err_b else 'err')[:95]}"
             else:
-                ok_lt, out_lt = run_rust_tests("forma-lang")
+                ok_lt, out_lt = run_rust_tests("beiming-forma-lang")
                 if not ok_lt:
-                    reason = f"forma-lang test fail: {(out_lt.splitlines()[-1] if out_lt else 'fail')[:95]}"
+                    reason = f"beiming-forma-lang test fail: {(out_lt.splitlines()[-1] if out_lt else 'fail')[:95]}"
                 else:
                     ok_off, cand_off = eval_track3_offline()
                     if not ok_off:
@@ -2528,7 +2528,7 @@ def main() -> None:
         print(f"[RESUME] {'Restored previous checkpoint state' if resumed else 'No existing checkpoint found; starting fresh'}", flush=True)
 
     # Initial release build
-    print("\n[BUILD] Building release `forma-cli`...", flush=True)
+    print("\n[BUILD] Building release `beiming-forma-cli`...", flush=True)
     ok_b, err_b = build_forma(include_mcp=False)
     if not ok_b:
         raise SystemExit(f"Initial release build failed:\n{err_b}")
@@ -2567,12 +2567,12 @@ def main() -> None:
         return
 
     # Final verification gate across crates
-    print("\n--- FINAL GATE: cargo test --release -p forma-core & forma-lang ---", flush=True)
-    ok_core, out_core = run_rust_tests("forma-core")
-    ok_lang, out_lang = run_rust_tests("forma-lang")
+    print("\n--- FINAL GATE: cargo test --release -p beiming-forma-core & beiming-forma-lang ---", flush=True)
+    ok_core, out_core = run_rust_tests("beiming-forma-core")
+    ok_lang, out_lang = run_rust_tests("beiming-forma-lang")
     ckpt.state["final_gate"] = {
-        "forma_core_tests": "PASS" if ok_core else "FAIL",
-        "forma_lang_tests": "PASS" if ok_lang else "FAIL",
+        "beiming_forma_core_tests": "PASS" if ok_core else "FAIL",
+        "beiming_forma_lang_tests": "PASS" if ok_lang else "FAIL",
         "total_elapsed_s": elapsed_s,
     }
     chart_p = ckpt.render_charts()
@@ -2580,8 +2580,8 @@ def main() -> None:
 
     print("\n======================================================================", flush=True)
     print(f"  FORMA WAVE 4 AUTORESEARCH COMPLETE in {elapsed_s}s", flush=True)
-    print(f"  forma-core tests : {'PASS' if ok_core else 'FAIL'}", flush=True)
-    print(f"  forma-lang tests : {'PASS' if ok_lang else 'FAIL'}", flush=True)
+    print(f"  beiming-forma-core tests : {'PASS' if ok_core else 'FAIL'}", flush=True)
+    print(f"  beiming-forma-lang tests : {'PASS' if ok_lang else 'FAIL'}", flush=True)
     print(f"  Report           : {ckpt.report_path}", flush=True)
     print(f"  Charts           : {chart_p or 'skipped (matplotlib not installed)'}", flush=True)
     print(f"  Tarball          : {ckpt.tar_path}", flush=True)
@@ -2590,9 +2590,9 @@ def main() -> None:
     print("======================================================================", flush=True)
     if not ok_core or not ok_lang:
         if not ok_core:
-            print("forma-core test output:\n" + out_core, flush=True)
+            print("beiming-forma-core test output:\n" + out_core, flush=True)
         if not ok_lang:
-            print("forma-lang test output:\n" + out_lang, flush=True)
+            print("beiming-forma-lang test output:\n" + out_lang, flush=True)
         sys.exit(1)
 
 

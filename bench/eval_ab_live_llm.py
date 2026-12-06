@@ -32,8 +32,8 @@ from verify import VerifyResult, verify_mesh
 
 REF_STD_DIR = MAIN_ROOT / "bench/ref_meshes"
 REF_COMPLEX_DIR = MAIN_ROOT / "bench/ref_complex"
-BIN_MAIN = MAIN_ROOT / "target/release/forma"
-BIN_NEW = WT_ROOT / "target/release/forma"
+BIN_MAIN = MAIN_ROOT / "target/release/beiming-forma"
+BIN_NEW = WT_ROOT / "target/release/beiming-forma"
 
 MODELS = [
     "google/gemini-4-neon",

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Reproducible offline efficiency & justification benchmark for Forma + RAG KB + forma-print.
+"""Reproducible offline efficiency & justification benchmark for Forma + RAG KB + beiming-forma-print.
 
 Measures dynamically against compiled release binaries, the read-only SQLite RAG DB,
 and checked-in test fixtures (using tempfile.TemporaryDirectory for zero side effects):
-  1. Artifact & binary footprints (forma, forma-mcp, forma-print, forma.wasm, RAG DB, corpus)
+  1. Artifact & binary footprints (forma, beiming-forma-mcp, beiming-forma-print, forma.wasm, RAG DB, corpus)
   2. MCP stdio JSON-RPC 2.0 schema & tool-call o200k_base token probes
   3. Deterministic CLI geometry/DFM/orient/export benchmarks (p50/p95/min/max ms + outputs)
   4. RAG KB latency, token compression, and primary-source citation benchmarks (18 queries)
@@ -41,10 +41,10 @@ if str(REPO_ROOT) not in sys.path:
 from research.rag import build_rag, query_rag  # noqa: E402
 
 TARGET_RELEASE = REPO_ROOT / "target" / "release"
-FORMA_BIN = TARGET_RELEASE / "forma"
-FORMA_MCP_BIN = TARGET_RELEASE / "forma-mcp"
-FORMA_PRINT_BIN = TARGET_RELEASE / "forma-print"
-WASM_BIN = REPO_ROOT / "wasm" / "forma.wasm"
+FORMA_BIN = TARGET_RELEASE / "beiming-forma"
+FORMA_MCP_BIN = TARGET_RELEASE / "beiming-forma-mcp"
+FORMA_PRINT_BIN = TARGET_RELEASE / "beiming-forma-print"
+WASM_BIN = REPO_ROOT / "wasm" / "beiming-forma.wasm"
 RAG_DB_PATH = REPO_ROOT / "research" / "rag" / "forma_print_kb.sqlite"
 CORPUS_DIR = REPO_ROOT / "research" / "corpus"
 NURB_REPORT_PATH = REPO_ROOT / "research" / "reports" / "nurb_inspection.md"
@@ -236,13 +236,13 @@ def measure_artifacts(enc: tiktoken.Encoding) -> dict[str, Any]:
     cargo_toml = (REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
     pkg_json = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))
     default_members_section = cargo_toml.split("default-members", 1)[-1].split("]", 1)[0]
-    forma_print_excluded_from_default = "forma-print" not in default_members_section
+    forma_print_excluded_from_default = "beiming-forma-print" not in default_members_section
     pkg_files = pkg_json.get("files", [])
     research_excluded_from_npm = not any("research" in str(entry) for entry in pkg_files)
-    crate_excluded_from_npm = not any("forma-print" in str(entry) for entry in pkg_files)
+    crate_excluded_from_npm = not any("beiming-forma-print" in str(entry) for entry in pkg_files)
 
-    assert forma_print_excluded_from_default, "crates/forma-print must stay excluded from default-members"
-    assert research_excluded_from_npm and crate_excluded_from_npm, "package.json files must exclude research/ and forma-print"
+    assert forma_print_excluded_from_default, "crates/beiming-forma-print must stay excluded from default-members"
+    assert research_excluded_from_npm and crate_excluded_from_npm, "package.json files must exclude research/ and beiming-forma-print"
 
     return {
         "bytes": sizes_bytes,
@@ -1447,12 +1447,12 @@ def print_human_summary(report: dict[str, Any]) -> None:
     print_m = mcp["opt_in_forma_print_mcp"]
     rag_t = report["rag_benchmarks"]["corpus_totals"]
 
-    print("=== Forma + forma-print + RAG Efficiency Benchmark ===")
+    print("=== Forma + beiming-forma-print + RAG Efficiency Benchmark ===")
     print(f"Duration: {report['total_benchmark_duration_s']} s | Tokenizer: {report['tokenizer']}")
     print("\n[1] Binary & KB Footprints")
     print(f"  forma:       {b['forma']:,} B ({d['forma_mb']} MB)")
-    print(f"  forma-mcp:   {b['forma_mcp']:,} B ({d['forma_mcp_mb']} MB)")
-    print(f"  forma-print: {b['forma_print']:,} B ({d['forma_print_mb']} MB, excluded from default-members)")
+    print(f"  beiming-forma-mcp:   {b['forma_mcp']:,} B ({d['forma_mcp_mb']} MB)")
+    print(f"  beiming-forma-print: {b['forma_print']:,} B ({d['forma_print_mb']} MB, excluded from default-members)")
     print(f"  forma.wasm:  {b['forma_wasm']:,} B ({d['forma_wasm_kb']} KB)")
     print(
         f"  RAG SQLite:  {b['rag_sqlite']:,} B ({d['rag_sqlite_mib']} MiB, "
@@ -1461,11 +1461,11 @@ def print_human_summary(report: dict[str, Any]) -> None:
 
     print("\n[2] MCP Schema & Tool-Call Tokens (o200k_base)")
     print(
-        f"  core forma-mcp:        {core_m['tool_count']} tools | "
-        f"{core_m['tools_compact_o200k_tokens']} tok (<800) | handshake {core_m['handshake_total_ms']} ms"
+        f"  core beiming-forma-mcp:        {core_m['tool_count']} tools | "
+        f"{core_m['tools_compact_o200k_tokens']} tok (<1250) | handshake {core_m['handshake_total_ms']} ms"
     )
     print(
-        f"  opt-in forma-print:    {print_m['tool_count']} tools | "
+        f"  opt-in beiming-forma-print:    {print_m['tool_count']} tools | "
         f"{print_m['tools_compact_o200k_tokens']} tok | handshake {print_m['handshake_total_ms']} ms"
     )
     print(f"  combined schema total: {mcp['combined_tools_compact_o200k_tokens']} o200k tokens")
@@ -1514,7 +1514,7 @@ def print_human_summary(report: dict[str, Any]) -> None:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Reproducible efficiency benchmark for Forma + RAG KB + forma-print."
+        description="Reproducible efficiency benchmark for Forma + RAG KB + beiming-forma-print."
     )
     parser.add_argument("--json", action="store_true", help="Emit JSON only to stdout.")
     parser.add_argument("--runs", type=int, default=15, help="Timed CLI runs per fast fixture (default: 15).")

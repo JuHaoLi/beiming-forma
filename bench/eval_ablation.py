@@ -24,7 +24,7 @@ from eval_baseline import MODELS, call_openrouter, count_toks, load_api_key
 from tasks import REF_DIR, TASKS, TaskSpec
 from verify import VerifyResult, verify_mesh
 
-FORMA_BIN = str(Path(__file__).resolve().parent.parent / "target/release/forma")
+FORMA_BIN = str(Path(__file__).resolve().parent.parent / "target/release/beiming-forma")
 WRITE_LOCK = threading.Lock()
 
 

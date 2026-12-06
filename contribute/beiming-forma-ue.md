@@ -1,34 +1,34 @@
-# `forma-ue`: Optional Unreal Engine 5.4–5.6 & OpenUSD Addon Specification
+# `beiming-forma-ue`: Optional Unreal Engine 5.4–5.6 & OpenUSD Addon Specification
 
-- **Status:** Approved Technical Spec — Implementation Tracked in [#87](https://github.com/beiming/forma/issues/87)
-- **Target Crate:** `crates/forma-ue` (opt-in workspace member, excluded from `default-members`)
-- **Core Impact:** `0 bytes` on core `forma` / `forma.wasm`, `0 tokens` on core `forma-mcp`, `0` new external crates
+- **Status:** Approved Technical Spec — Implementation Tracked in [#87](https://github.com/JuHaoLi/beiming-forma/issues/87)
+- **Target Crate:** `crates/beiming-forma-ue` (opt-in workspace member, excluded from `default-members`)
+- **Core Impact:** `0 bytes` on core `forma` / `forma.wasm`, `0 tokens` on core `beiming-forma-mcp`, `0` new external crates
 - **Default Profile:** `classic` (universal UE 5.4–5.6 compatibility: LOD chain + lightmap UV1 + collision + tangents), with `--profile nanite` and `--profile mobile`
-- **Tracks:** [Milestone #3](https://github.com/beiming/forma/milestone/3) · Proposal [#87](https://github.com/beiming/forma/issues/87) · Bridges [#65](https://github.com/beiming/forma/issues/65) (`COLOR_0`), [#67](https://github.com/beiming/forma/issues/67) (`box_uv`), [#68](https://github.com/beiming/forma/issues/68) (non-boolean merge & hierarchies)
+- **Tracks:** [Milestone #3](https://github.com/JuHaoLi/beiming-forma/milestone/3) · Proposal [#87](https://github.com/JuHaoLi/beiming-forma/issues/87) · Bridges [#65](https://github.com/JuHaoLi/beiming-forma/issues/65) (`COLOR_0`), [#67](https://github.com/JuHaoLi/beiming-forma/issues/67) (`box_uv`), [#68](https://github.com/JuHaoLi/beiming-forma/issues/68) (non-boolean merge & hierarchies)
 
 > [!IMPORTANT]
-> **Zero-Bloat Guarantee:** `crates/forma-ue` sits in `workspace.members` but is excluded from `default-members` (the exact same pattern proven by `crates/forma-print` and `crates/forma-server`). When not built or enabled, it adds **`0 bytes`** to core `forma` / `forma-mcp` / `forma.wasm` and **`0 tokens`** to `forma-mcp`'s `<800`-token schema.
+> **Zero-Bloat Guarantee:** `crates/beiming-forma-ue` sits in `workspace.members` but is excluded from `default-members` (the exact same pattern proven by `crates/beiming-forma-print` and `crates/beiming-forma-server`). When not built or enabled, it adds **`0 bytes`** to core `forma` / `beiming-forma-mcp` / `forma.wasm` and **`0 tokens`** to `beiming-forma-mcp`'s `<800`-token schema.
 
 ---
 
 ## 1. Design Goals & Constraints
 
-`forma-ue` is an opt-in, pure-Rust **Unreal Engine 5.4–5.6 Static Mesh semantic compiler & offline preflight verifier** built directly on `forma-core` and `forma-lang`.
+`beiming-forma-ue` is an opt-in, pure-Rust **Unreal Engine 5.4–5.6 Static Mesh semantic compiler & offline preflight verifier** built directly on `beiming-forma-core` and `beiming-forma-lang`.
 
 | Constraint | Requirement |
 |---|---|
 | **Workspace isolation** | Listed in root `Cargo.toml` under `workspace.members`, **excluded** from `default-members`. `cargo build --release` (default) adds `0 bytes`. |
-| **Zero core edits (Tier 1)** | Zero edits to `forma-core`, `forma-lang`, `forma-cli`, `forma-mcp`, `forma-wasm`, or `package.json` in Tier 1. |
-| **Zero new external crates** | Only workspace-existing deps: `forma-core`, `forma-lang`, `serde`, `serde_json`, `thiserror`. No C++ USD SDK, no FBX SDK, no C/C++ FFI. |
+| **Zero core edits (Tier 1)** | Zero edits to `beiming-forma-core`, `beiming-forma-lang`, `beiming-forma-cli`, `beiming-forma-mcp`, `beiming-forma-wasm`, or `package.json` in Tier 1. |
+| **Zero new external crates** | Only workspace-existing deps: `beiming-forma-core`, `beiming-forma-lang`, `serde`, `serde_json`, `thiserror`. No C++ USD SDK, no FBX SDK, no C/C++ FFI. |
 | **Deterministic & headless** | Pure-Rust, bit-reproducible `.glb`, `.usda`, and JSON manifests/reports in milliseconds without booting Unreal Editor. |
-| **Opt-in MCP budget** | `forma-ue --mcp` exposes 3 compact tools totaling **`<= 350 o200k` tokens** (`0` tokens on core `forma-mcp`). |
+| **Opt-in MCP budget** | `beiming-forma-ue --mcp` exposes 3 compact tools totaling **`<= 350 o200k` tokens** (`0` tokens on core `beiming-forma-mcp`). |
 | **Honest verification boundary** | Offline verification guarantees portable container, geometry, UV, tangent, collision-hull, and policy correctness; final UE Interchange / `DataValidation` commandlet checks remain an optional studio CI stage. |
 
 ---
 
 ## 2. Critical Format Contract: `.glb` (Interchange) vs. `.usda` (OpenUSD)
 
-UE 5.4, 5.5, and 5.6 **Interchange glTF** and **OpenUSD** have **different** import contracts. `forma-ue` must never conflate them.
+UE 5.4, 5.5, and 5.6 **Interchange glTF** and **OpenUSD** have **different** import contracts. `beiming-forma-ue` must never conflate them.
 
 | Capability | `.glb` (UE 5.4–5.6 Interchange glTF 2.0) | `.usda` (UE 5.4–5.6 USD Stage / Interchange USD) |
 |---|---|---|
@@ -42,14 +42,14 @@ UE 5.4, 5.5, and 5.6 **Interchange glTF** and **OpenUSD** have **different** imp
 | **Vertex colors / masks** | `COLOR_0` (`VEC4` normalized `u8` or `f32`, **linear `[0, 1]`**, never sRGB-encoded). | `color3f[] primvars:displayColor` + `float[] primvars:displayOpacity` (linear Rec.709), plus optional purpose-named `float[]` primvars (`primvars:ao`, `primvars:edgeWear`, `primvars:height`, `primvars:blend`). |
 
 > [!WARNING]
-> **Runtime Packaged GLB Collision Caveat:** Editor-time Interchange GLB collision works when enabled, while packaged/runtime GLB import has had known collision limitations across UE 5.4–5.6. `forma-ue` targets **editor / CI asset ingestion** (`InterchangeGenericMeshPipeline` / USD Stage).
+> **Runtime Packaged GLB Collision Caveat:** Editor-time Interchange GLB collision works when enabled, while packaged/runtime GLB import has had known collision limitations across UE 5.4–5.6. `beiming-forma-ue` targets **editor / CI asset ingestion** (`InterchangeGenericMeshPipeline` / USD Stage).
 
 ---
 
 ## 3. Unit Conversion, Coordinate Frames & Pivots
 
 ### 3.1 Unit Normalization (`units.rs`)
-Read `Scene.unit` via `forma_core::units::Unit` (default `Meter`, matching `crates/forma-print/src/units.rs`):
+Read `Scene.unit` via `beiming_forma_core::units::Unit` (default `Meter`, matching `crates/beiming-forma-print/src/units.rs`):
 - Convert coordinates to **metres** (`scale_to_m`) for `.glb` export and to **centimetres** (`scale_to_cm = scale_to_m * 100.0`) for `.usda`, collision tolerances, grid-snap checks, and manifest dimensions.
 - Warn in `verify` / `export` on suspicious physical extents (`< 1 cm` or `> 100 m` under default `Meter`).
 
@@ -73,23 +73,23 @@ Configurable prefix policy defaulting to `SM_` (supporting Allar's `S_` via `--p
 
 ## 4. Pure-Rust Geometry & Attribute Specifications
 
-### 4.1 Non-Boolean Multi-Material Merge (`merge.rs`) — *Bridges [#68](https://github.com/beiming/forma/issues/68)*
+### 4.1 Non-Boolean Multi-Material Merge (`merge.rs`) — *Bridges [#68](https://github.com/JuHaoLi/beiming-forma/issues/68)*
 - Combines multiple `Scene` parts into one render asset **without CSG booleans** (preserving each part's `mat_id`, smooth normals, and watertight shells with zero seam corruption on touching architectural trim/frames/glass).
 - Supports both **single merged Static Mesh** mode (default) and **modular kit split** mode (`--split-parts`, one asset per named part + shared kit manifest).
 
-### 4.2 World-Scale Box / Triplanar UV0 (`uv_box.rs`) — *Bridges [#67](https://github.com/beiming/forma/issues/67)*
+### 4.2 World-Scale Box / Triplanar UV0 (`uv_box.rs`) — *Bridges [#67](https://github.com/JuHaoLi/beiming-forma/issues/67)*
 - Let `p = (x, y, z)` be UE Z-up position in centimetres, `p_0` the pivot/world origin, and `S` the physical repeat period in cm (default `S = 100.0 cm`, i.e., `1 UV = 1 m` = `10.24 px/cm` on a `1024 px` texture; configurable via `--uv-scale` / `--uv-period-cm`).
 - Normalized coordinates `q = (p - p_0) / S`, projected onto the dominant outward face normal plane `(|n_x|, |n_y|, |n_z|)`:
   - `|n_x|` dominant (X-facing wall): `u = sign_x * q_y`, `v = q_z` (`sign_x = +1` for `+X`, `-1` for `-X`).
   - `|n_y|` dominant (Y-facing wall): `u = sign_y * q_x`, `v = q_z` (`sign_y = -1` for `+Y`, `+1` for `-Y`).
   - `|n_z|` dominant (floor/ceiling): `u = q_x`, `v = q_y`.
 - Keeps brick/wood grain upright on all four walls with zero upside-down flips.
-- Modes: `--uv0 box`, `--uv0 lscm` (reuses `forma_core::uv`), or `--uv0 preserve` (fallback to `box` if missing).
+- Modes: `--uv0 box`, `--uv0 lscm` (reuses `beiming_forma_core::uv`), or `--uv0 preserve` (fallback to `box` if missing).
 
 ### 4.3 Lightmap UV1 (`uv_lightmap.rs` → `TEXCOORD_1` / `primvars:st1`)
 Required on `classic` (default) and `mobile` profiles; optional on `nanite`:
 - Every triangle maps to **unique, non-overlapping, non-wrapping** coordinates strictly inside `[0, 1]²`.
-- Reuses `forma_core::uv` crease-split charting (`angle_deg = 66°` default) with uniform area normalization (`A_uv / A_3 ≈ const`) and deterministic packing.
+- Reuses `beiming_forma_core::uv` crease-split charting (`angle_deg = 66°` default) with uniform area normalization (`A_uv / A_3 ≈ const`) and deterministic packing.
 - Target lightmap resolution `R ∈ {64, 128, 256, 512}` (default `128`), **`P = 4` texels** minimum inter-chart gutter (`margin >= 4 / R` for DXT 4×4 blocks), and optional Epic usable-grid snapping `g'_R = 1 / (R - 2)` (`1/62`, `1/126`, `1/254`, `1/510`).
 
 ### 4.4 MikkTSpace Tangents (`tangent.rs` → `.glb` `TANGENT`)
@@ -112,7 +112,7 @@ Pure-Rust implementation following Morten S. Mikkelsen's reference specification
   - Pure-Rust V-HACD-style recursive voxel plane-splitting (zero C++ deps) for concave assets (pipes, arches, doorways, brackets) using volume concavity `C_vol(S) = [3 * (Vol(CH(S)) - Vol(S)) / (4 * π)]^(1/3)`.
 
 ### 4.6 Auto-LOD Chain (`lod.rs`) & Profiles
-Reuses `forma_core::ops::decimate_mesh()` (Link-Condition QEM, preserving `mat_id`):
+Reuses `beiming_forma_core::ops::decimate_mesh()` (Link-Condition QEM, preserving `mat_id`):
 
 | Profile | Default? | LOD Ratios | Lightmap UV1 | Collision | Extra Checks |
 |---|---|---|---|---|---|
@@ -123,7 +123,7 @@ Reuses `forma_core::ops::decimate_mesh()` (Link-Condition QEM, preserving `mat_i
 - `.usda` writes native `variantSet "LOD"` (`"LOD0"`, `"LOD1"`, ...).
 - `.glb` writes LOD0 (with optional `--split-lods` writing `<name>_LOD0.glb`, `<name>_LOD1.glb`, ... indexed in the kit manifest).
 
-### 4.7 Procedural Linear `COLOR_0` Vertex Masks (`color_mask.rs`, Tier 2) — *Bridges [#65](https://github.com/beiming/forma/issues/65)*
+### 4.7 Procedural Linear `COLOR_0` Vertex Masks (`color_mask.rs`, Tier 2) — *Bridges [#65](https://github.com/JuHaoLi/beiming-forma/issues/65)*
 - Linear `[0, 1]` RGBA packing: `R` = AO/cavity, `G` = edge wear/curvature, `B` = Z height gradient, `A` = per-part blend/variation.
 - Encoded as linear normalized `VEC4<u8>` in `.glb` `COLOR_0` and as linear `color3f[] primvars:displayColor` + purpose-named `primvars:ao`, `primvars:edgeWear`, `primvars:height`, `primvars:blend` in `.usda`.
 
@@ -137,7 +137,7 @@ Reuses `forma_core::ops::decimate_mesh()` (Link-Condition QEM, preserving `mat_i
     defaultPrim = "SM_Wall_A_01"
     upAxis = "Z"
     metersPerUnit = 0.01
-    doc = "Exported by forma-ue"
+    doc = "Exported by beiming-forma-ue"
 )
 
 def Xform "SM_Wall_A_01" (
@@ -221,7 +221,7 @@ def Xform "SM_Wall_A_01" (
 
 ## 6. Offline Preflight Verifier (`verify.rs`) & Kit Manifest
 
-`forma-ue verify <asset.glb|asset.usda> [--profile classic|nanite|mobile] [--strict] [--json]` runs deterministic offline QA checks and returns exit code `0` on pass or non-zero on hard errors:
+`beiming-forma-ue verify <asset.glb|asset.usda> [--profile classic|nanite|mobile] [--strict] [--json]` runs deterministic offline QA checks and returns exit code `0` on pass or non-zero on hard errors:
 
 | Category | Check | Gate |
 |---|---|---|
@@ -234,7 +234,7 @@ def Xform "SM_Wall_A_01" (
 | **Nanite Policy** | On `nanite`: flags translucent materials (`opacity < 1.0`). | **Error** |
 | **Studio Budgets** | Material-slot count (warn `> 4`, configurable `--max-materials`), triangle budget, modular grid-snap check (`--grid-cm 10\|50\|100`), naming prefix check. | **Warn** (`--strict` Error) |
 
-Optional `--manifest <path.json>` emits a versioned `forma-ue.kit.v1` JSON sidecar listing `profile`, `units: "cm"`, `grid_cm`, `recommended_interchange` flags, per-asset dimensions/pivots/LODs/material slots/collision/sockets, and `sha256` hashes for UE Interchange Python automation.
+Optional `--manifest <path.json>` emits a versioned `beiming-forma-ue.kit.v1` JSON sidecar listing `profile`, `units: "cm"`, `grid_cm`, `recommended_interchange` flags, per-asset dimensions/pivots/LODs/material slots/collision/sockets, and `sha256` hashes for UE Interchange Python automation.
 
 ---
 
@@ -242,22 +242,22 @@ Optional `--manifest <path.json>` emits a versioned `forma-ue.kit.v1` JSON sidec
 
 ```bash
 # Default profile (classic): LODs, lightmap UV1, MikkTSpace tangents, auto collision
-forma-ue export model.forma --pivot bottom-center --uv0 box --uv-period-cm 100 \
+beiming-forma-ue export model.forma --pivot bottom-center --uv0 box --uv-period-cm 100 \
   --collision auto --out SM_Crate_01.glb --usd SM_Crate_01.usda --manifest kit.json
 
 # Modular kit split (Nanite profile, corner pivots snapped to 100 cm grid)
-forma-ue export kit.forma --split-parts --profile nanite --pivot corner --grid-cm 100 \
+beiming-forma-ue export kit.forma --split-parts --profile nanite --pivot corner --grid-cm 100 \
   --out-dir ./ue_export --manifest ./ue_export/kit.json
 
 # Offline preflight QA
-forma-ue verify SM_Crate_01.glb --profile classic --json
-forma-ue verify SM_Crate_01.usda --profile classic --strict --json
+beiming-forma-ue verify SM_Crate_01.glb --profile classic --json
+beiming-forma-ue verify SM_Crate_01.usda --profile classic --strict --json
 
-# Opt-in stdio MCP server (<= 350 o200k tokens; 0 tokens on core forma-mcp)
-forma-ue --mcp
+# Opt-in stdio MCP server (<= 350 o200k tokens; 0 tokens on core beiming-forma-mcp)
+beiming-forma-ue --mcp
 ```
 
-**Opt-in MCP tools (`forma-ue --mcp`):**
+**Opt-in MCP tools (`beiming-forma-ue --mcp`):**
 1. `ue_export` — Compile `.forma` source/file → `.glb` and/or `.usda` + optional kit manifest.
 2. `ue_verify` — Offline UE5 preflight QA returning compact pass/fail diagnostics + metrics.
 3. `ue_profiles` — List profile presets (`classic`, `nanite`, `mobile`), defaults, and recommended UE Interchange pipeline flags.
@@ -266,16 +266,16 @@ forma-ue --mcp
 
 ## 8. Phased Implementation Plan
 
-1. **PR 1 — Tier 1 MVP (`crates/forma-ue`, standalone CLI + library, `0` core edits):**
+1. **PR 1 — Tier 1 MVP (`crates/beiming-forma-ue`, standalone CLI + library, `0` core edits):**
    - Crate scaffold in `workspace.members` only (excluded from `default-members`, `0` new external crates).
    - `units.rs`, `pivot.rs`, `naming.rs`, `merge.rs`, `uv_box.rs`, `uv_lightmap.rs`, `tangent.rs`, `collision.rs` (`UBX_` AABB + `f64` 3D QuickHull `UCX_`), `lod.rs`, `export_glb.rs`, `export_usda.rs`, `verify.rs`, `manifest.rs`, and unit/integration tests.
 2. **PR 2 — Tier 2 Advanced & Opt-In MCP:**
    - Concave V-HACD voxel convex decomposition (`--collision decomp`).
    - Procedural linear `COLOR_0` / USD primvar vertex masks (`color_mask.rs`).
    - Modular kit split mode (`--split-parts`), `SOCKET_` helpers, and grid-snap checks.
-   - Opt-in `forma-ue --mcp` server with automated `<= 350 o200k` token-budget test.
+   - Opt-in `beiming-forma-ue --mcp` server with automated `<= 350 o200k` token-budget test.
 3. **PR 3 (Optional Follow-Up) — CLI Dispatch & Validation Harness:**
-   - Optional `forma ue ...` subcommand dispatch in `crates/forma-cli` (or `--features ue`) once `forma-ue` is proven.
+   - Optional `forma ue ...` subcommand dispatch in `crates/beiming-forma-cli` (or `--features ue`) once `beiming-forma-ue` is proven.
    - Optional CI fixture validation with Khronos `glTF-Validator` / OpenUSD `usdchecker` and sample UE5 Interchange Python import script.
 
 ---

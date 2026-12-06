@@ -4,12 +4,12 @@ Forma Wave 2 Deep UV Utilization Autoresearch Engine (Colab CLI / High-RAM VM).
 
 Starts from Wave 1's verified baseline (67.88% 12-mesh / 68.17% Tier-1 UV util, 0 inv)
 and runs deep structural + plateau-aware evolutionary + optional LLM autoresearch over
-`crates/forma-core/src/uv.rs` to push UV packing utilization as high as mathematically
+`crates/beiming-forma-core/src/uv.rs` to push UV packing utilization as high as mathematically
 possible while preserving strict 1:1 invariants:
   - 12 diverse meshes: ALL `WT=ok`, `NM=0`, `inv == 0`, UVs strictly in `[0, 1]^2`
   - Strict inter-chart UV triangle overlap check (zero overlapping charts!)
   - Bounded conformal stretch (`mean_stretch <= 1.045`)
-  - Full `cargo test --release -p forma-core` (`kernel_tests` + 10,000-op `fuzz_invariants`)
+  - Full `cargo test --release -p beiming-forma-core` (`kernel_tests` + 10,000-op `fuzz_invariants`)
 
 Stops ONLY when `no_improve_streak >= uv_plateau` (default 18 consecutive non-improving rounds)
 or `--max-minutes` safety guard is reached.
@@ -35,7 +35,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 ROOT = Path(__file__).resolve().parent.parent
-FORMA_BIN = ROOT / "target" / "release" / "forma"
+FORMA_BIN = ROOT / "target" / "release" / "beiming-forma"
 
 UV_SUITE: List[Tuple[str, str]] = [
     ("box",       "m = box(2, 1.5, 1) | unwrap(45, 0.01)"),
@@ -64,7 +64,7 @@ def cargo_env() -> Dict[str, str]:
 
 def build_forma() -> Tuple[bool, str]:
     p = subprocess.run(
-        ["cargo", "build", "--release", "-p", "forma-cli"],
+        ["cargo", "build", "--release", "-p", "beiming-forma-cli"],
         cwd=str(ROOT),
         env=cargo_env(),
         text=True,
@@ -78,7 +78,7 @@ def build_forma() -> Tuple[bool, str]:
 
 def run_rust_tests() -> Tuple[bool, str]:
     p = subprocess.run(
-        ["cargo", "test", "--release", "-p", "forma-core", "--", "--test-threads=1"],
+        ["cargo", "test", "--release", "-p", "beiming-forma-core", "--", "--test-threads=1"],
         cwd=str(ROOT),
         env=cargo_env(),
         text=True,
@@ -1060,9 +1060,9 @@ def mutate_active_params(
 
 def save_checkpoint(out_dir: Path, log_rows: List[Dict[str, Any]], summary: Dict[str, Any]) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    uv_p = ROOT / "crates/forma-core/src/uv.rs"
+    uv_p = ROOT / "crates/beiming-forma-core/src/uv.rs"
     shutil.copy2(uv_p, out_dir / "uv.rs")
-    diff = subprocess.run(["git", "diff", "crates/forma-core/src/uv.rs"], cwd=str(ROOT), text=True, capture_output=True).stdout
+    diff = subprocess.run(["git", "diff", "crates/beiming-forma-core/src/uv.rs"], cwd=str(ROOT), text=True, capture_output=True).stdout
     (out_dir / "uv_w2.patch").write_text(diff)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
     with (out_dir / "log.jsonl").open("w") as f:
@@ -1112,7 +1112,7 @@ def main() -> None:
 
     if args.dry_run:
         print("\n[DRY-RUN] Checking all 6 Wave 2 structural patches match cleanly...")
-        s = (ROOT / "crates/forma-core/src/uv.rs").read_text()
+        s = (ROOT / "crates/beiming-forma-core/src/uv.rs").read_text()
         for name, fn in [
             ("W2-1 MultiCut", patch_w2_multicut_concave_split),
             ("W2-2 RichPack", patch_w2_rich_packers_and_skyline),
@@ -1127,7 +1127,7 @@ def main() -> None:
             print(f"  MATCH OK: {name}")
         return
 
-    uv_path = ROOT / "crates/forma-core/src/uv.rs"
+    uv_path = ROOT / "crates/beiming-forma-core/src/uv.rs"
     best_uv = uv_base
     best_score = uv_base["score"]
     kept_cnt = 0
@@ -1253,7 +1253,7 @@ def main() -> None:
             print(f"         (Wave 2 UV plateau streak: {streak}/{args.uv_plateau})", flush=True)
 
     # Final full Rust regression gate
-    print("\n--- FINAL VERIFICATION: cargo test --release -p forma-core ---", flush=True)
+    print("\n--- FINAL VERIFICATION: cargo test --release -p beiming-forma-core ---", flush=True)
     ok_t, out_t = run_rust_tests()
     summary["final_rust_tests"] = ok_t
     summary["total_elapsed_s"] = round(time.perf_counter() - t_global, 1)

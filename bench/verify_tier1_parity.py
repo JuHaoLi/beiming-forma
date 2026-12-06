@@ -18,8 +18,8 @@ import tiktoken
 import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent
-FORMA = str(ROOT / "target" / "release" / "forma")
-FORMA_MCP = str(ROOT / "target" / "release" / "forma-mcp")
+FORMA = str(ROOT / "target" / "release" / "beiming-forma")
+FORMA_MCP = str(ROOT / "target" / "release" / "beiming-forma-mcp")
 BLENDER = os.environ.get("BLENDER_BIN", "/Applications/Blender.app/Contents/MacOS/Blender")
 ENC = tiktoken.get_encoding("o200k_base")
 
@@ -33,7 +33,7 @@ def run_forma(code: str, out_glb: Path | None = None, scene: bool = False):
     t0 = time.perf_counter()
     r = subprocess.run(cmd, input=code, text=True, capture_output=True, timeout=30)
     ms = (time.perf_counter() - t0) * 1000.0
-    assert r.returncode == 0, f"forma failed:\n{r.stderr}\n{r.stdout}"
+    assert r.returncode == 0, f"beiming-forma failed:\n{r.stderr}\n{r.stdout}"
     return r.stdout, ms
 
 

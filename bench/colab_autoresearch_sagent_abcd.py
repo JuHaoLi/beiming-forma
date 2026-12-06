@@ -6,7 +6,7 @@ Runs 4 tightly gated autoresearch tracks against Forma (`feat/sagent-mcp-ergonom
 
   Track A — `boolean.rs` & `spatial.rs` Kernel Latency Evolutionary Hill-Climb
     - Tunes BVH leaf size, native parallel CSG threshold, batch tool/face caps,
-      and extreme-ratio batching guards in `crates/forma-core/src/boolean.rs`.
+      and extreme-ratio batching guards in `crates/beiming-forma-core/src/boolean.rs`.
     - Measures median `perf_bench` TOTAL SUITE SCORE + multi-hole CSG/clearance workload.
     - Hard gates: `kernel_tests`, `clearance_fit`, `adversarial_soundness`,
       `fuzz_invariants` (including byte-identical `.glb` determinism), and repeat-run confirmation.
@@ -19,13 +19,13 @@ Runs 4 tightly gated autoresearch tracks against Forma (`feat/sagent-mcp-ergonom
 
   Track C — Sagent-Style Watcher & Fused-Turn Policy A/B Benchmark
     - Runs all 12 canonical geometries + meshing gears + 12-part assembly through live
-      `forma-mcp --log` stdio JSON-RPC 2.0 sessions comparing:
+      `beiming-forma-mcp --log` stdio JSON-RPC 2.0 sessions comparing:
         1. Legacy sequential (`eval` -> 3x `export` -> full `inspect`)
         2. Sagent-inspired (`fused eval(out=[])` + `view=iso` + delta-first + `inspect(part)`)
         3. Evidence-backed Watcher (`sync:` + `clearance`/`section` + `tx(checkpoint="best_valid")`
            atomic rollback under injected regression mutations) vs Blind Critic (no rollback).
 
-  Track D — Craftsmanship `forma lint` Threshold Calibration (0% FPR Gate)
+  Track D — Craftsmanship `beiming-forma lint` Threshold Calibration (0% FPR Gate)
     - Generates a deterministic 28-model corpus (14 clean reference solids/assemblies +
       14 synthetic LLM CAD failure modes: floating shells, grazing `1e-4` contacts,
       thin slivers, high-aspect sharp boxes, tipping overhangs, self-intersecting cuts).
@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
-BOOLEAN_RS = ROOT / "crates/forma-core/src/boolean.rs"
+BOOLEAN_RS = ROOT / "crates/beiming-forma-core/src/boolean.rs"
 RESULTS_DIR = ROOT / "bench/results"
 
 CANONICAL_SCRIPTS: Dict[str, str] = {
@@ -151,10 +151,10 @@ def run_cmd(cmd: List[str], cwd: Path = ROOT, timeout: int = 300, stdin: Optiona
 
 
 def ensure_release_binaries() -> Tuple[Path, Path]:
-    res = run_cmd(["cargo", "build", "--release", "--bin", "forma", "--bin", "forma-mcp"], timeout=600)
+    res = run_cmd(["cargo", "build", "--release", "--bin", "beiming-forma", "--bin", "beiming-forma-mcp"], timeout=600)
     if res.returncode != 0:
         raise RuntimeError(f"release build failed:\n{res.stderr[-2000:]}")
-    return ROOT / "target/release/forma", ROOT / "target/release/forma-mcp"
+    return ROOT / "target/release/beiming-forma", ROOT / "target/release/beiming-forma-mcp"
 
 
 def run_mcp_session(mcp_bin: Path, calls: List[Tuple[str, Dict[str, Any]]], log_path: Optional[Path] = None) -> Tuple[List[Dict[str, Any]], float]:
@@ -168,7 +168,7 @@ def run_mcp_session(mcp_bin: Path, calls: List[Tuple[str, Dict[str, Any]]], log_
     p = run_cmd(cmd, stdin="\n".join(json.dumps(r) for r in reqs) + "\n", timeout=120)
     dt_ms = (time.perf_counter() - t0) * 1000.0
     if p.returncode != 0:
-        raise RuntimeError(f"forma-mcp failed: {p.stderr}")
+        raise RuntimeError(f"beiming-forma-mcp failed: {p.stderr}")
     resps = [json.loads(ln) for ln in p.stdout.splitlines() if ln.strip()][1:]
     return resps, dt_ms
 
@@ -211,11 +211,11 @@ def apply_knobs(src: str, knobs: Dict[str, str]) -> str:
 
 def measure_track_a_score(repeats: int = 3) -> Tuple[bool, Dict[str, Any]]:
     # Build perf_bench + forma in release mode
-    b = run_cmd(["cargo", "build", "--release", "-p", "forma-core", "--example", "perf_bench", "-p", "forma-cli", "--bin", "forma"], timeout=300)
+    b = run_cmd(["cargo", "build", "--release", "-p", "beiming-forma-core", "--example", "perf_bench", "-p", "beiming-forma-cli", "--bin", "beiming-forma"], timeout=300)
     if b.returncode != 0:
         return False, {"error": b.stderr[-1200:]}
     perf_bin = ROOT / "target/release/examples/perf_bench"
-    forma_bin = ROOT / "target/release/forma"
+    forma_bin = ROOT / "target/release/beiming-forma"
 
     perf_scores = []
     csg_times = []
@@ -257,7 +257,7 @@ def measure_track_a_score(repeats: int = 3) -> Tuple[bool, Dict[str, Any]]:
 def verify_track_a_gates() -> Tuple[bool, str]:
     r = run_cmd(
         [
-            "cargo", "test", "--release", "-p", "forma-core",
+            "cargo", "test", "--release", "-p", "beiming-forma-core",
             "--test", "kernel_tests",
             "--test", "clearance_fit",
             "--test", "adversarial_soundness",
@@ -542,7 +542,7 @@ def run_track_c(mcp_bin: Path, enc) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Track D: Craftsmanship `forma lint` Threshold Calibration (0% FPR Gate)
+# Track D: Craftsmanship `beiming-forma lint` Threshold Calibration (0% FPR Gate)
 # ---------------------------------------------------------------------------
 
 def extract_geom_features(forma_bin: Path, script: str, multi_part: bool = False) -> Dict[str, Any]:
@@ -601,7 +601,7 @@ def extract_geom_features(forma_bin: Path, script: str, multi_part: bool = False
 
 
 def run_track_d(forma_bin: Path) -> Dict[str, Any]:
-    print("\n=== TRACK D: Craftsmanship `forma lint` Threshold Calibration (0% FPR Gate) ===", flush=True)
+    print("\n=== TRACK D: Craftsmanship `beiming-forma lint` Threshold Calibration (0% FPR Gate) ===", flush=True)
     # 14 clean valid reference models (must have 0% false positive rate!)
     clean_corpus: List[Tuple[str, str, bool]] = [(k, v, False) for k, v in CANONICAL_SCRIPTS.items()]
     clean_corpus.append(("meshing_gears", GEAR_ASSEMBLY, True))

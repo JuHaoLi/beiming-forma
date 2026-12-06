@@ -5,7 +5,7 @@ Forma Plateau-Aware Multi-Target Rust Autoresearch Engine (Colab & Linux/macOS).
 Runs a rigorous Karpathy-style compile -> benchmark -> 1:1 parity gate -> keep/revert
 autoresearch loop over Forma's pure-Rust geometry kernels:
 
-  Phase 1: `crates/forma-core/src/uv.rs`
+  Phase 1: `crates/beiming-forma-core/src/uv.rs`
     - Structural algorithmic upgrades (CSR PCG matrix, exact 2D convex-hull rotating
       calipers, multi-heuristic MaxRects + BLSF/ContactPoint + 6 sort orders,
       principal-axis chart bisection, sliver chart re-merging, tight u128 hollow nesting)
@@ -13,7 +13,7 @@ autoresearch loop over Forma's pure-Rust geometry kernels:
       until `no_improve_streak >= uv_plateau` (default 12 consecutive non-improving rounds).
     - Strict 1:1 parity gate: 12 diverse meshes, ALL `WT=ok NM=0`, `inv == 0`, UVs in [0,1]^2.
 
-  Phase 2: `crates/forma-core/src/remesh.rs`
+  Phase 2: `crates/beiming-forma-core/src/remesh.rs`
     - Structural algorithmic upgrades (X-scanline exact ray-triangle parity voxelizer,
       flat Vec<u32> cell-vert lookup, surface-interpolated dual vertices, fast neighbor CSR)
     - Followed by evolutionary Taubin smoothing & feature-fidelity tuning until plateau.
@@ -25,7 +25,7 @@ autoresearch loop over Forma's pure-Rust geometry kernels:
       stopping only when `no_improve_streak >= llm_plateau`.
 
   Final Verification Gate:
-    - `cargo test --release -p forma-core -- --test-threads=1` (kernel_tests + 10k-op fuzz_invariants)
+    - `cargo test --release -p beiming-forma-core -- --test-threads=1` (kernel_tests + 10k-op fuzz_invariants)
     - `perf_bench` regression check
     - Saves all winning `.rs` files, unified `winners.patch`, JSON logs, and `.tar.gz` bundle.
 """
@@ -49,7 +49,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 ROOT = Path(__file__).resolve().parent.parent
-FORMA_BIN = ROOT / "target" / "release" / "forma"
+FORMA_BIN = ROOT / "target" / "release" / "beiming-forma"
 
 # 12 diverse UV benchmark meshes (6 Tier-1 core + 6 architectural/curved/organic)
 UV_SUITE: List[Tuple[str, str]] = [
@@ -92,7 +92,7 @@ def cargo_env() -> Dict[str, str]:
 
 def build_forma() -> Tuple[bool, str]:
     p = subprocess.run(
-        ["cargo", "build", "--release", "-p", "forma-cli"],
+        ["cargo", "build", "--release", "-p", "beiming-forma-cli"],
         cwd=str(ROOT),
         env=cargo_env(),
         text=True,
@@ -106,7 +106,7 @@ def build_forma() -> Tuple[bool, str]:
 
 def run_rust_tests() -> Tuple[bool, str]:
     p = subprocess.run(
-        ["cargo", "test", "--release", "-p", "forma-core", "--", "--test-threads=1"],
+        ["cargo", "test", "--release", "-p", "beiming-forma-core", "--", "--test-threads=1"],
         cwd=str(ROOT),
         env=cargo_env(),
         text=True,
@@ -118,7 +118,7 @@ def run_rust_tests() -> Tuple[bool, str]:
 
 def run_perf_bench() -> Tuple[bool, float, str]:
     p = subprocess.run(
-        ["cargo", "run", "--release", "-p", "forma-core", "--example", "perf_bench"],
+        ["cargo", "run", "--release", "-p", "beiming-forma-core", "--example", "perf_bench"],
         cwd=str(ROOT),
         env=cargo_env(),
         text=True,
@@ -318,7 +318,7 @@ def compute_remesh_ref_vols() -> Dict[str, float]:
 
 
 # ---------------------------------------------------------------------------
-# Phase 1 Structural Algorithmic Candidates for `crates/forma-core/src/uv.rs`
+# Phase 1 Structural Algorithmic Candidates for `crates/beiming-forma-core/src/uv.rs`
 # ---------------------------------------------------------------------------
 
 def patch_uv_csr_pcg(src: str) -> Optional[str]:
@@ -844,7 +844,7 @@ fn try_pack_bitmask_128(
 
 
 # ---------------------------------------------------------------------------
-# Phase 2 Structural Algorithmic Candidates for `crates/forma-core/src/remesh.rs`
+# Phase 2 Structural Algorithmic Candidates for `crates/beiming-forma-core/src/remesh.rs`
 # ---------------------------------------------------------------------------
 
 def patch_remesh_scanline_and_flat_grid(src: str) -> Optional[str]:
@@ -1319,7 +1319,7 @@ def propose_llm_patch(
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/beiming/forma",
+            "HTTP-Referer": "https://github.com/JuHaoLi/beiming-forma",
             "X-Title": "forma-colab-autoresearch",
         },
         method="POST",
@@ -1346,7 +1346,7 @@ def propose_llm_patch(
 
 def save_checkpoint(out_dir: Path, drive_dir: Optional[Path], log_rows: List[Dict[str, Any]], summary: Dict[str, Any]) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    for rel in ["crates/forma-core/src/uv.rs", "crates/forma-core/src/remesh.rs", "crates/forma-core/src/boolean.rs"]:
+    for rel in ["crates/beiming-forma-core/src/uv.rs", "crates/beiming-forma-core/src/remesh.rs", "crates/beiming-forma-core/src/boolean.rs"]:
         p = ROOT / rel
         if p.exists():
             shutil.copy2(p, out_dir / p.name)
@@ -1430,8 +1430,8 @@ def main() -> None:
     # =========================================================================
     # PHASE 1: UV.RS STRUCTURAL + PLATEAU-AWARE EVOLUTIONARY AUTORESEARCH
     # =========================================================================
-    print("\n--- PHASE 1: crates/forma-core/src/uv.rs (Structural + Evolutionary Hill-Climb) ---", flush=True)
-    uv_path = ROOT / "crates/forma-core/src/uv.rs"
+    print("\n--- PHASE 1: crates/beiming-forma-core/src/uv.rs (Structural + Evolutionary Hill-Climb) ---", flush=True)
+    uv_path = ROOT / "crates/beiming-forma-core/src/uv.rs"
     best_uv = uv_base
     best_uv_score = uv_base["score"]
     uv_kept = 0
@@ -1553,8 +1553,8 @@ def main() -> None:
     # =========================================================================
     # PHASE 2: REMESH.RS STRUCTURAL + PLATEAU-AWARE EVOLUTIONARY AUTORESEARCH
     # =========================================================================
-    print("\n--- PHASE 2: crates/forma-core/src/remesh.rs (Structural + Evolutionary Hill-Climb) ---", flush=True)
-    rm_path = ROOT / "crates/forma-core/src/remesh.rs"
+    print("\n--- PHASE 2: crates/beiming-forma-core/src/remesh.rs (Structural + Evolutionary Hill-Climb) ---", flush=True)
+    rm_path = ROOT / "crates/beiming-forma-core/src/remesh.rs"
     best_rm = rm_base
     best_rm_score = rm_base["score"]
     rm_kept = 0

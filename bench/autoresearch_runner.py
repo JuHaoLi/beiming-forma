@@ -1,13 +1,13 @@
-"""Autonomous Karpathy-style Autoresearch Hill-Climber for `forma-core`.
+"""Autonomous Karpathy-style Autoresearch Hill-Climber for `beiming-forma-core`.
 
 Continuously proposes targeted algorithmic optimizations to a chosen Rust kernel file
-(e.g. `crates/forma-core/src/boolean.rs`, `mesh.rs`, `render.rs`, `invariants.rs`),
+(e.g. `crates/beiming-forma-core/src/boolean.rs`, `mesh.rs`, `render.rs`, `invariants.rs`),
 compiles in release mode, measures median latency via `perf_bench`, verifies strict
 invariants via `kernel_tests` + 11,000-op `fuzz_invariants` + byte-identical `.glb`
 determinism, and keeps ONLY verified speedups (>= 2% faster, 0 invariant regressions).
 
 Usage:
-  python3 bench/autoresearch_runner.py --target crates/forma-core/src/boolean.rs --iters 10 --model anthropic/claude-opus-5.5
+  python3 bench/autoresearch_runner.py --target crates/beiming-forma-core/src/boolean.rs --iters 10 --model anthropic/claude-opus-5.5
   python3 bench/autoresearch_runner.py --dry-run   # Just measure baseline & verify all gates
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ def cargo_env() -> dict:
 
 def run_perf_bench() -> Tuple[bool, float, str]:
     p = subprocess.run(
-        ["cargo", "run", "--release", "--offline", "-p", "forma-core", "--example", "perf_bench"],
+        ["cargo", "run", "--release", "--offline", "-p", "beiming-forma-core", "--example", "perf_bench"],
         cwd=str(FORMA_ROOT),
         env=cargo_env(),
         text=True,
@@ -56,7 +56,7 @@ def run_perf_bench() -> Tuple[bool, float, str]:
 
 def verify_all_rust_gates() -> Tuple[bool, str]:
     p = subprocess.run(
-        ["cargo", "test", "--release", "--offline", "-p", "forma-core", "--", "--test-threads=1"],
+        ["cargo", "test", "--release", "--offline", "-p", "beiming-forma-core", "--", "--test-threads=1"],
         cwd=str(FORMA_ROOT),
         env=cargo_env(),
         text=True,
@@ -116,7 +116,7 @@ def propose_patch(
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--target", default="crates/forma-core/src/boolean.rs")
+    ap.add_argument("--target", default="crates/beiming-forma-core/src/boolean.rs")
     ap.add_argument("--iters", type=int, default=5)
     ap.add_argument("--model", default="anthropic/claude-opus-5.5")
     ap.add_argument("--min-gain-pct", type=float, default=2.0)

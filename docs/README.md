@@ -64,7 +64,7 @@ These root files are packaged inside the `beiming-forma-3d` npm tarball and tune
 
 - [`CONTRIBUTING.md`](../CONTRIBUTING.md): Hard budgets for binary size, MCP tokens, strict manifoldness, and opt-in crates.
 - [`ROADMAP.md`](../ROADMAP.md): Project roadmap and milestone status.
-- [`contribute/README.md`](../contribute/README.md): Design blueprints for planned opt-in addons (`beiming-forma-print`, `forma-ue`, craftsmanship, retopology feasibility).
+- [`contribute/README.md`](../contribute/README.md): Design blueprints for planned opt-in addons (`beiming-forma-print`, `beiming-forma-ue`, craftsmanship, retopology feasibility).
 
 ## Archived benchmark and engineering reports
 

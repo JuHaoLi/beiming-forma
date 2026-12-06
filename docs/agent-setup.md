@@ -66,7 +66,7 @@ git clone https://github.com/beiming/beiming-forma.git ~/src/forma
 cd ~/src/forma && cargo build --release
 ```
 
-Record the absolute paths to both binaries (`~/src/forma/target/release/forma` and `~/src/forma/target/release/beiming-forma-mcp`) and use those full paths in all later steps unless the person asks to symlink them onto `PATH`.
+Record the absolute paths to both binaries (`~/src/forma/target/release/beiming-forma` and `~/src/forma/target/release/beiming-forma-mcp`) and use those full paths in all later steps unless the person asks to symlink them onto `PATH`.
 
 **Check:**
 
@@ -148,7 +148,7 @@ curl -fsSL https://raw.githubusercontent.com/beiming/forma/main/SKILL.md -o .age
 
 Run a strict flanged-plate build, cross-section query, geometric feature compilation, GLB export, 4-view studio PNG render, and SVG blueprint into `/tmp/forma-setup-check`.
 
-Substitute `<FORMA_CMD>` with either `npx -y beiming-forma-3d` (Path A) or `~/src/forma/target/release/forma` (Path B). Use `units("mm")` if the person picked millimeters in Step 1 (scaling dimensions by 10x or keeping meters as below):
+Substitute `<FORMA_CMD>` with either `npx -y beiming-forma-3d` (Path A) or `~/src/forma/target/release/beiming-forma` (Path B). Use `units("mm")` if the person picked millimeters in Step 1 (scaling dimensions by 10x or keeping meters as below):
 
 ```sh
 mkdir -p /tmp/forma-setup-check

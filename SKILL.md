@@ -1,11 +1,11 @@
 ---
 name: beiming-forma
-description: Create, modify, inspect, render, and export watertight 3D polyhedral models in milliseconds using Forma (a ~1.7 MB native / ~0.8 MB WASM pure-Rust headless 3D modeling engine). Use whenever a task involves 3D mesh/CAD generation, mechanical parts, gears, enclosures, brackets, threads, lofts, pipes, booleans, .glb/faceted .step/.3mf/.stl/.obj/.blend export, 4-view .png studio previews, or dimensioned .svg engineering blueprints.
+description: Create, modify, inspect, render, and export watertight 3D polyhedral models in milliseconds using Forma (a ~2.8 MB native / ~1.1 MB WASM pure-Rust headless 3D modeling engine). Use whenever a task involves 3D mesh/CAD generation, mechanical parts, gears, enclosures, brackets, threads, lofts, pipes, booleans, .glb/faceted .step/.3mf/.stl/.obj/.blend export, 4-view .png studio previews, or dimensioned .svg engineering blueprints.
 ---
 
 # Forma — Headless 3D Modeling Skill
 
-Forma is a lightweight pure-Rust headless 3D modeling engine (~1.7 MB native / ~0.8 MB WASM) built for AI agents. It evaluates a compact declarative pipe language (`Forma-Pipe`) into strict, watertight polyhedral solid geometry in ~5–17 ms with zero GPU required.
+Forma is a lightweight pure-Rust headless 3D modeling engine (~2.8 MB native / ~1.1 MB WASM) built for AI agents. It evaluates a compact declarative pipe language (`Forma-Pipe`) into strict, watertight polyhedral solid geometry in ~5–17 ms with zero GPU required.
 
 ## 1. Choose Your Interface
 
@@ -21,7 +21,7 @@ Connect `beiming-forma-mcp` (native binary) or `npx -y -p beiming-forma-3d beimi
   }
 }
 ```
-Exposed tools (4 tools, 900 `o200k` tokens total, Native = WASM parity; optional `--log <path>` JSONL session journal):
+Exposed tools (4 tools, 1,006 `o200k` tokens total, Native = WASM parity; optional `--log <path>` JSONL session journal):
 - `eval` — Run transactional `Forma-Pipe` code (`strict: true` auto-rolls back any non-manifold result) and return a delta-first spatial diff (`WT`, `NM`, `g`, `vol`, `bbox`, `size`, tags; collapses unchanged healthy parts on >2-part edits and reports `sync:` staleness when prior renders/exports are outdated). Pass `out: ["preview.png", "scene.glb"]` (plus `scene`, `size`, `view`) to build, render, and export in **1 turn**.
 - `inspect` — Read scene invariants without mutating state, drill into one part (`part: "name"`), run deterministic craftsmanship lint + pairwise contact graph (`lint: true`), or load domain specs (`topic: "deform"|"curves"|"uv"|"remesh"|"scene"`).
 - `tx` — Instant copy-on-write state control: `checkpoint`, `rollback`, `undo`, `reset`.
@@ -30,7 +30,7 @@ Exposed tools (4 tools, 900 `o200k` tokens total, Native = WASM parity; optional
 ### Option B — CLI (single-shot Unix pipes)
 Use either the compiled native binary (`beiming-forma`) or the cross-platform npm CLI (`npx -y beiming-forma-3d`):
 ```bash
-beiming-forma spec                                       # Print ~485-token core language reference
+beiming-forma spec                                       # Print ~598-token core language reference
 beiming-forma spec --topic deform                        # Load advanced topic: deform | curves | uv | remesh | scene
 beiming-forma spec --gbnf                                # Print GBNF grammar for constrained decoding
 beiming-forma lint --json script.forma                   # Deterministic Layer A lint + contact graph

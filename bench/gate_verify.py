@@ -27,8 +27,8 @@ from tasks import BLENDER_BIN, REF_DIR, TASKS
 from verify import verify_mesh
 
 ROOT = Path(__file__).resolve().parent.parent
-FORMA_BIN = ROOT / "target/release/forma"
-MCP_BIN = ROOT / "target/release/forma-mcp"
+FORMA_BIN = ROOT / "target/release/beiming-forma"
+MCP_BIN = ROOT / "target/release/beiming-forma-mcp"
 RESULTS_DIR = ROOT / "bench/results"
 ENC = tiktoken.get_encoding("o200k_base")
 

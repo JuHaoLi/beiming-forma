@@ -129,7 +129,7 @@
     "architectural_lessons_for_forma_print": {
       "type": "string",
       "minLength": 1,
-      "description": "Concrete architectural patterns, pitfalls, or interface contracts extracted for crates/forma-print."
+      "description": "Concrete architectural patterns, pitfalls, or interface contracts extracted for crates/beiming-forma-print."
     },
     "source_verified": {
       "type": "boolean",
@@ -143,7 +143,7 @@
     "relevance_to_forma_print": {
       "type": "string",
       "minLength": 1,
-      "description": "Concrete engineering relevance to forma-print Tier 1-3 or RAG retrieval."
+      "description": "Concrete engineering relevance to beiming-forma-print Tier 1-3 or RAG retrieval."
     }
   }
 }

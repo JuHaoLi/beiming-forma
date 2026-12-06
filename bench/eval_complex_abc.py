@@ -36,7 +36,7 @@ import tiktoken
 
 BENCH_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BENCH_DIR.parent
-FORMA_BIN = ROOT_DIR / "target" / "release" / "forma"
+FORMA_BIN = ROOT_DIR / "target" / "release" / "beiming-forma"
 BLENDER_BIN = os.environ.get(
     "BLENDER_BIN", "/Applications/Blender.app/Contents/MacOS/Blender"
 )
@@ -242,7 +242,7 @@ def call_openrouter(
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/beiming/forma",
+            "HTTP-Referer": "https://github.com/JuHaoLi/beiming-forma",
             "X-Title": "forma-complex-abc-bench",
         },
         method="POST",

@@ -46,13 +46,13 @@ Because the container requires zero GPU and ~15 MB RAM, it deploys directly to *
 
 GitHub Releases (`.github/workflows/server-release.yml`) publish static `+crt-static` Linux `musl` binaries for both **`x86_64`** and **`aarch64`** (AWS Lambda Graviton):
 
-- `forma-linux-{x86_64,aarch64}-musl.tar.gz` — standalone `beiming-forma` CLI
+- `beiming-forma-linux-{x86_64,aarch64}-musl.tar.gz` — standalone `beiming-forma` CLI
 - `beiming-forma-server-linux-{x86_64,aarch64}-musl.tar.gz` — standalone `beiming-forma-server` HTTP worker
-- `forma-sandbox-linux-{x86_64,aarch64}.zip` — single-file offline kit (`forma` + [`sandbox/forma.py`](../../sandbox/forma.py) + `SKILL.md`)
+- `beiming-forma-sandbox-linux-{x86_64,aarch64}.zip` — single-file offline kit (`forma` + [`sandbox/forma.py`](../../sandbox/forma.py) + `SKILL.md`)
 
 For **AWS Lambda**:
 - *Node.js runtime:* `npm install beiming-forma-3d` (architecture-independent WASM, fits a 128 MB Lambda).
-- *Python runtime:* bundle `forma-sandbox-linux-{x86_64,aarch64}.zip` (or place `forma` in a Lambda Layer at `/opt/bin/forma`) and `import forma`.
+- *Python runtime:* bundle `beiming-forma-sandbox-linux-{x86_64,aarch64}.zip` (or place `forma` in a Lambda Layer at `/opt/bin/beiming-forma`) and `import forma`.
 - *Container / Custom runtime:* deploy `Dockerfile` with AWS Lambda Web Adapter (`AWS_LWA_PORT=8080`).
 
 For **agent VMs (`boat.dev`, Modal, E2B, Daytona, Colab)**: run `npx -y beiming-forma-3d`, `cargo build --release`, or the static `musl` tarball directly.
