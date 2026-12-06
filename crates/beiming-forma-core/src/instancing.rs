@@ -6,8 +6,9 @@
 //!   rigid + scale transforms (`Trs`) from "deep-transformed" copies via fast
 //!   pointer/translation paths and a deterministic 4-point canonical basis
 //!   (`L = B * A^-1`, verified across every vertex to `< 1e-4 * diag`).
-//! - **Layer 3 (`int4` ScenePackPolicy):** A ~200-byte integer-only quantized
-//!   MLP (`12 -> 16 -> 4`, `~0.5 µs` CPU/WASM, bit-exact) that selects per-cluster
+//! - **Layer 3 (`int4` ScenePackPolicy):** A quantized integer-only MLP
+//!   (`12 -> 8 -> 4`: 64 packed int4 weight bytes + 48 int32 bias bytes, `~0.3 µs`
+//!   CPU/WASM, bit-exact) that selects per-cluster
 //!   packaging (`Standalone`, `DataInstance`, `GpuInstance`, or
 //!   `GpuInstanceSpatialCells`) for glTF 2.0 / `EXT_mesh_gpu_instancing` export.
 
