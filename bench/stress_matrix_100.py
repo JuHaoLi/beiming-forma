@@ -13,9 +13,9 @@ Spans:
     incremental edits, read-only spatial queries, and `--log` JSONL journals.
 
 Every case is independently verified on:
-  1. Native `forma-mcp` (`feat/sagent-mcp-ergonomics` release)
-  2. WASM `bin/forma-mcp.mjs` (`wasm/forma.wasm`) cross-runtime parity
-  3. Before (`main` release `forma-mcp`) for exact turns, `o200k_base` tokens, and ms deltas
+  1. Native `beiming-forma-mcp` (`feat/sagent-mcp-ergonomics` release)
+  2. WASM `bin/beiming-forma-mcp.mjs` (`wasm/beiming-forma.wasm`) cross-runtime parity
+  3. Before (`main` release `beiming-forma-mcp`) for exact turns, `o200k_base` tokens, and ms deltas
   4. Independent `trimesh` watertightness, cross-ISA volume parity, and 5-layer Z-slicing
 """
 from __future__ import annotations

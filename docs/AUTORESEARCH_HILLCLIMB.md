@@ -61,7 +61,7 @@ Every iteration was gated by strict automated assertions on all 8 macro-modeling
    - Exposed via `beiming-forma render --out preview.png`, `beiming-forma eval --render preview.png`, and `beiming-forma-mcp` `export(path="preview.png")`.
 6. **Formal GBNF Constrained-Decoding Grammar (`grammar/beiming-forma_pipe.gbnf` & `beiming-forma spec --gbnf`):**
    - Ready for `llama.cpp`, `vLLM`, and `XGrammar` for 0%-syntax-error constrained decoding, while keeping `beiming-forma-mcp` `tools/list` strictly `< 800` `o200k` tokens (**776 `o200k` tokens** verified)!
-7. **Reproducible Google Colab Notebook (`notebooks/forma_autoresearch_colab.ipynb`).**
+7. **Reproducible Google Colab Notebook (`notebooks/beiming-forma_autoresearch_colab.ipynb`).**
 
 ---
 

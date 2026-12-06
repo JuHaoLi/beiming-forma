@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://forma-print.local/schemas/papers.schema.json",
+  "$id": "https://beiming-forma-print.local/schemas/papers.schema.json",
   "title": "Forma-Print Academic Paper Record",
   "description": "Schema for mesh optimization and 3D-modeling-for-3D-printing academic papers in research/corpus/papers.jsonl.",
   "type": "object",
@@ -95,7 +95,7 @@
       "type": "string",
       "minLength": 20,
       "pattern": "\\S",
-      "description": "Engineering mapping to forma-print DFM checks, orientation, export, or Tier 2/3 ops."
+      "description": "Engineering mapping to beiming-forma-print DFM checks, orientation, export, or Tier 2/3 ops."
     },
     "source_verified": {
       "type": "boolean",

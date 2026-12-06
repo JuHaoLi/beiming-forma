@@ -3,7 +3,7 @@
 Forma ships two command-line executables backed by the same `beiming-forma-lang` and `beiming-forma-core` crates (`v0.4.5`):
 
 - `beiming-forma`: native Rust binary compiled from `crates/beiming-forma-cli/src/main.rs`.
-- `beiming-forma-3d` (alias `forma` inside the npm package): Node.js (`>=18.0.0`) WebAssembly wrapper at `bin/forma.mjs`.
+- `beiming-forma-3d` (alias `forma` inside the npm package): Node.js (`>=18.0.0`) WebAssembly wrapper at `bin/beiming-forma.mjs`.
 
 ## Subcommands
 
@@ -66,7 +66,7 @@ Forma ships two command-line executables backed by the same `beiming-forma-lang`
 | Variable | Surface | Default | Effect |
 | --- | --- | --- | --- |
 | `BLENDER_BIN` | Native `beiming-forma`/`beiming-forma-mcp` and Node `beiming-forma-3d`/`beiming-forma-3d-mcp` | `blender` on `PATH` (or macOS `/Applications/Blender.app/Contents/MacOS/Blender`) | Path to local Blender binary invoked when exporting `.blend`. |
-| `FORMA_BIN` | `sandbox/forma.py` | Auto-discovered | Explicit path to static `forma` binary in air-gapped Python sandboxes. |
+| `FORMA_BIN` | `sandbox/forma.py` | Auto-discovered | Explicit path to static `beiming-forma` binary in air-gapped Python sandboxes. |
 
 ## Native vs WASM parity matrix
 

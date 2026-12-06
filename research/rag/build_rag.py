@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic stdlib-only RAG knowledge base builder for forma-print.
+"""Deterministic stdlib-only RAG knowledge base builder for beiming-forma-print.
 
 Reads:
   - research/corpus/software.jsonl
@@ -429,8 +429,8 @@ def chunk_software(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         text_arch = (
             f"Software: {name} ({cat}).\n"
             f"3MF & Metadata Schema: {rec['three_mf_metadata_schema']}\n"
-            f"Architectural Lessons for forma-print: {rec['architectural_lessons_for_forma_print']}\n"
-            f"Relevance to forma-print: {rec['relevance_to_forma_print']}"
+            f"Architectural Lessons for beiming-forma-print: {rec['architectural_lessons_for_forma_print']}\n"
+            f"Relevance to beiming-forma-print: {rec['relevance_to_forma_print']}"
         )
         chunks.append(
             make_chunk(
@@ -508,7 +508,7 @@ def chunk_manufacturers(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
             f"Manufacturer: {name} (id={eid}, segment={segment}, technologies={', '.join(rec['technologies'])}).\n"
             f"Representative models: {', '.join(rec['representative_models'])}.\n"
             f"Availability notes: {rec['availability_notes']}\n"
-            f"Relevance to forma-print: {rec['relevance_to_forma_print']}"
+            f"Relevance to beiming-forma-print: {rec['relevance_to_forma_print']}"
         )
         chunks.append(
             make_chunk(
@@ -676,7 +676,7 @@ def chunk_papers(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         text_alg = (
             f"Paper: {title} ({rec['year']}, category={cat}, id={rec['doi_or_arxiv_id']}).\n"
             f"Key Algorithm: {rec['key_algorithm']}\n"
-            f"Relevance to forma-print: {rec['relevance_to_forma_print']}"
+            f"Relevance to beiming-forma-print: {rec['relevance_to_forma_print']}"
         )
         chunks.append(
             make_chunk(
@@ -1025,7 +1025,7 @@ def build_database(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build forma-print deterministic SQLite FTS5 + TF-IDF RAG DB.")
+    parser = argparse.ArgumentParser(description="Build beiming-forma-print deterministic SQLite FTS5 + TF-IDF RAG DB.")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH, help="Output SQLite DB path.")
     parser.add_argument(
         "--emit-chunks-jsonl",

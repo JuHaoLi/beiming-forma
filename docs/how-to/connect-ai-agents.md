@@ -70,12 +70,12 @@ Agents with terminal access (Claude Code, Codex, `boat.dev`, E2B, Modal, Daytona
 
 ## Option C: Air-gapped / no-network sandboxes (ChatGPT VM & Custom GPTs)
 
-In offline containers without outbound internet (such as ChatGPT Code Interpreter), upload `forma-sandbox-linux-x86_64.zip` from GitHub Releases (contains static `musl` `forma`, zero-dep [`sandbox/forma.py`](../../sandbox/forma.py), and `SKILL.md`):
+In offline containers without outbound internet (such as ChatGPT Code Interpreter), upload `beiming-forma-sandbox-linux-x86_64.zip` from GitHub Releases (contains static `musl` `forma`, zero-dep [`sandbox/forma.py`](../../sandbox/forma.py), and `SKILL.md`):
 
 ```python
 import sys, zipfile
-zipfile.ZipFile("/mnt/data/forma-sandbox-linux-x86_64.zip").extractall("/tmp/forma_kit")
-sys.path.insert(0, "/tmp/forma_kit")
+zipfile.ZipFile("/mnt/data/beiming-forma-sandbox-linux-x86_64.zip").extractall("/tmp/beiming_forma_kit")
+sys.path.insert(0, "/tmp/beiming_forma_kit")
 import forma
 
 print(forma.eval_pipe(

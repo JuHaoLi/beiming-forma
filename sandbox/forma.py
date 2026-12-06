@@ -1,13 +1,13 @@
-"""Zero-dependency Python helper for running Forma in air-gapped sandboxes.
+"""Zero-dependency Python helper for running Beiming-Forma in air-gapped sandboxes.
 
 Works out of the box in ChatGPT Code Interpreter (Advanced Data Analysis),
 AWS Lambda (Python runtime / Lambda Layers), Google Colab, Modal, E2B, boat.dev,
-and any offline Linux/macOS container where a static `forma` binary is bundled.
+and any offline Linux/macOS container where a static `beiming-forma` binary is bundled.
 
-Example (ChatGPT VM after uploading `forma-sandbox-linux-x86_64.zip`):
+Example (ChatGPT VM after uploading `beiming-forma-sandbox-linux-x86_64.zip`):
     import sys, zipfile
-    zipfile.ZipFile("/mnt/data/forma-sandbox-linux-x86_64.zip").extractall("/tmp/forma_kit")
-    sys.path.insert(0, "/tmp/forma_kit")
+    zipfile.ZipFile("/mnt/data/beiming-forma-sandbox-linux-x86_64.zip").extractall("/tmp/beiming_forma_kit")
+    sys.path.insert(0, "/tmp/beiming_forma_kit")
     import forma
 
     obs = forma.eval_pipe(
@@ -64,7 +64,7 @@ def _ensure_executable(candidate: Path) -> str | None:
 
     # Fallback for noexec mounts (e.g. /mnt/data in ChatGPT VM or read-only layers):
     # copy to a writable temp directory and mark executable.
-    tmp_bin = Path(tempfile.gettempdir()) / "forma"
+    tmp_bin = Path(tempfile.gettempdir()) / "beiming-forma"
     try:
         if tmp_bin.resolve() != candidate.resolve():
             shutil.copy2(candidate, tmp_bin)
@@ -77,7 +77,7 @@ def _ensure_executable(candidate: Path) -> str | None:
 
 
 def find_binary(bin_path: str | os.PathLike[str] | None = None) -> str:
-    """Locate a runnable `forma` binary, copying out of noexec mounts if needed."""
+    """Locate a runnable `beiming-forma` binary, copying out of noexec mounts if needed."""
     global _CACHED_BIN
     if bin_path is not None:
         resolved = _ensure_executable(Path(bin_path))
@@ -94,13 +94,13 @@ def find_binary(bin_path: str | os.PathLike[str] | None = None) -> str:
         candidates.append(Path(env_bin))
     candidates.extend(
         [
-            here / "forma",
-            Path(tempfile.gettempdir()) / "forma",
-            Path("/opt/bin/forma"),  # AWS Lambda Layer default bin path
-            Path("/mnt/data/forma"),  # ChatGPT VM uploaded file path
+            here / "beiming-forma",
+            Path(tempfile.gettempdir()) / "beiming-forma",
+            Path("/opt/bin/beiming-forma"),  # AWS Lambda Layer default bin path
+            Path("/mnt/data/beiming-forma"),  # ChatGPT VM uploaded file path
         ]
     )
-    if which := shutil.which("forma"):
+    if which := shutil.which("beiming-forma"):
         candidates.append(Path(which))
 
     for cand in candidates:
@@ -110,7 +110,7 @@ def find_binary(bin_path: str | os.PathLike[str] | None = None) -> str:
             return resolved
 
     raise FileNotFoundError(
-        "Could not find a runnable `forma` binary. Place `forma` next to forma.py, "
+        "Could not find a runnable `beiming-forma` binary. Place `forma` next to forma.py, "
         "set FORMA_BIN, or pass bin_path=..."
     )
 
@@ -172,7 +172,7 @@ def eval_pipe(
     res = subprocess.run(args, input=code, capture_output=True, text=True, check=False)
     if res.returncode != 0:
         detail = (res.stderr or res.stdout).strip()
-        raise RuntimeError(f"forma eval failed (exit {res.returncode}): {detail}")
+        raise RuntimeError(f"beiming-forma eval failed (exit {res.returncode}): {detail}")
     return json.loads(res.stdout) if as_json else res.stdout
 
 

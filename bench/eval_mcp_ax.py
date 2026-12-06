@@ -3,7 +3,7 @@
 
 Inspired by Firegoat's MCP eval methodology ("What makes a great MCP server?"):
 instead of evaluating Forma via CLI code blocks, this harness connects a real
-tool-calling agent loop directly to `forma-mcp` (native or WASM) over JSON-RPC
+tool-calling agent loop directly to `beiming-forma-mcp` (native or WASM) over JSON-RPC
 stdio, captures `FORMA_MCP_LOG` traces, and grades every task on:
   - End-to-end pass rate (artifact validity + watertightness + clean lint + no stale exports)
   - Total tokens per passing task (prompt + completion across all turns)
@@ -12,15 +12,15 @@ stdio, captures `FORMA_MCP_LOG` traces, and grades every task on:
 
 Modes:
   # Offline deterministic self-test (no API key needed; verifies all 5 tasks + graders via real MCP):
-  python3 bench/eval_mcp_ax.py --self-test --server target/debug/forma-mcp
+  python3 bench/eval_mcp_ax.py --self-test --server target/debug/beiming-forma-mcp
 
   # Live single-server run via OpenRouter:
-  python3 bench/eval_mcp_ax.py --model anthropic/claude-haiku-5.5 --server target/release/forma-mcp
+  python3 bench/eval_mcp_ax.py --model anthropic/claude-haiku-5.5 --server target/release/beiming-forma-mcp
 
   # Paired A/B run comparing two MCP servers (e.g., native vs WASM, or old vs new binary):
   python3 bench/eval_mcp_ax.py --model anthropic/claude-haiku-5.5 \\
-      --server-a "target/release/forma-mcp" --label-a native \\
-      --server-b "node bin/forma-mcp.mjs"   --label-b wasm
+      --server-a "target/release/beiming-forma-mcp" --label-a native \\
+      --server-b "node bin/beiming-forma-mcp.mjs"   --label-b wasm
 """
 from __future__ import annotations
 
@@ -544,7 +544,7 @@ def _call_openrouter_tools(
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/beiming/forma",
+            "HTTP-Referer": "https://github.com/JuHaoLi/beiming-forma",
             "X-Title": "Forma MCP AX Eval",
         },
         method="POST",
@@ -803,7 +803,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Forma MCP Agent Experience (AX) Eval Harness")
     ap.add_argument("--self-test", action="store_true", help="Run offline deterministic oracle calls against MCP server(s)")
     ap.add_argument("--model", default="anthropic/claude-haiku-5.5", help="OpenRouter model slug for live evals")
-    ap.add_argument("--server", default=None, help="Single MCP server command (e.g. 'target/debug/forma-mcp')")
+    ap.add_argument("--server", default=None, help="Single MCP server command (e.g. 'target/debug/beiming-forma-mcp')")
     ap.add_argument("--server-a", default=None, help="Arm A MCP server command for A/B eval")
     ap.add_argument("--label-a", default="arm_a", help="Label for Arm A")
     ap.add_argument("--server-b", default=None, help="Arm B MCP server command for A/B eval")
@@ -823,7 +823,7 @@ def main() -> int:
             arms.append((args.label_b, _resolve_server_cmd(args.server_b)))
     else:
         default_cmd = args.server or str(e2e_helpers.find_forma_mcp_bin())
-        arms.append(("forma-mcp", _resolve_server_cmd(default_cmd)))
+        arms.append(("beiming-forma-mcp", _resolve_server_cmd(default_cmd)))
 
     tasks = build_ax_tasks()
     if args.tasks:

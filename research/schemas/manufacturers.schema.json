@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://forma-print.local/schemas/manufacturers.schema.json",
+  "$id": "https://beiming-forma-print.local/schemas/manufacturers.schema.json",
   "title": "Forma-Print 3D Printer Manufacturer & Hardware Ecosystem Record",
   "description": "Schema for manufacturer manuals, direct local/cloud communication protocols, monitoring/sensors, and troubleshooting/fault records in research/corpus/manufacturers.jsonl.",
   "type": "object",
@@ -284,7 +284,7 @@
     "relevance_to_forma_print": {
       "type": "string",
       "minLength": 10,
-      "description": "Engineering mapping to forma-print profiles, DFM checks, 3MF/STEP export, LAN dispatch, or RAG troubleshooting."
+      "description": "Engineering mapping to beiming-forma-print profiles, DFM checks, 3MF/STEP export, LAN dispatch, or RAG troubleshooting."
     }
   }
 }

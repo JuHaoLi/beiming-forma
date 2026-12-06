@@ -10,9 +10,9 @@ Tests 20 diverse models spanning:
     all 7 render views, and multi-format exports (.glb, .stl, .svg, .png, .3mf, .step)
 
 Independently verifies every case on:
-  1. Native `forma-mcp` (new `feat/sagent-mcp-ergonomics`)
-  2. WASM `bin/forma-mcp.mjs` (`wasm/forma.wasm`) parity
-  3. Before (`main` release `forma-mcp`) for turns, tokens, and latency delta
+  1. Native `beiming-forma-mcp` (new `feat/sagent-mcp-ergonomics`)
+  2. WASM `bin/beiming-forma-mcp.mjs` (`wasm/beiming-forma.wasm`) parity
+  3. Before (`main` release `beiming-forma-mcp`) for turns, tokens, and latency delta
   4. Independent `trimesh` watertightness, volume parity, and multi-layer Z-slicing
 """
 from __future__ import annotations
@@ -35,9 +35,9 @@ ENC = tiktoken.get_encoding("o200k_base")
 WT_ROOT = Path(__file__).resolve().parent.parent
 MAIN_ROOT = WT_ROOT.parent.parent if WT_ROOT.parent.name == ".worktrees" else WT_ROOT
 
-NATIVE_AFTER = WT_ROOT / "target/release/forma-mcp"
-WASM_AFTER = ["node", str(WT_ROOT / "bin/forma-mcp.mjs")]
-NATIVE_BEFORE = MAIN_ROOT / "target/release/forma-mcp"
+NATIVE_AFTER = WT_ROOT / "target/release/beiming-forma-mcp"
+WASM_AFTER = ["node", str(WT_ROOT / "bin/beiming-forma-mcp.mjs")]
+NATIVE_BEFORE = MAIN_ROOT / "target/release/beiming-forma-mcp"
 
 UNIT_TO_M = {
     "m": 1.0,
@@ -472,7 +472,7 @@ def main() -> None:
                 for r in res_after:
                     assert not r["result"].get("isError", False), f"native after error: {r}"
 
-                # 2. AFTER (WASM): exact same workflow on bin/forma-mcp.mjs!
+                # 2. AFTER (WASM): exact same workflow on bin/beiming-forma-mcp.mjs!
                 wasm_paths = [str(td / f"wasm.{ext}") for ext in tc.extra_formats]
                 wasm_calls = list(after_calls)
                 wasm_calls[0] = ("eval", {**after_calls[0][1], "out": wasm_paths})

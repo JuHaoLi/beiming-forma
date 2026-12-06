@@ -1,12 +1,12 @@
 # Using Forma with AI Agents
 
-Forma is a ~1.7 MB native (~0.8 MB WASM) pure-Rust headless 3D polyhedral modeling engine built so any LLM or coding agent can create, inspect, and export watertight 3D models in milliseconds with minimal token overhead.
+Forma is a ~2.8 MB native (~1.1 MB WASM) pure-Rust headless 3D polyhedral modeling engine built so any LLM or coding agent can create, inspect, and export watertight 3D models in milliseconds with minimal token overhead.
 
 ---
 
 ## 1. Connect via MCP (`beiming-forma-mcp`) — Recommended
 
-`beiming-forma-mcp` is a stateful stdio JSON-RPC 2.0 server with **4 tools** totaling **~1,000 `o200k` tokens** (including the compact `Forma-Pipe` syntax spec and advertised topic ops), with full Native ↔ WASM (`beiming-forma-3d-mcp`) parity, automatic zero-token-when-clean lint on `eval`, and optional `--log <path>` / `FORMA_MCP_LOG` JSONL session journaling.
+`beiming-forma-mcp` is a stateful stdio JSON-RPC 2.0 server with **4 tools** totaling **1,006 `o200k` tokens** (including the compact `Forma-Pipe` syntax spec and advertised topic ops), with full Native ↔ WASM (`beiming-forma-3d-mcp`) parity, automatic zero-token-when-clean lint on `eval`, and optional `--log <path>` / `FORMA_MCP_LOG` JSONL session journaling.
 
 Build the binary once:
 ```bash
@@ -17,7 +17,7 @@ Add to your MCP client config (Claude Code, Cursor, Codex, Antigravity, etc.) �
 ```json
 {
   "mcpServers": {
-    "forma": {
+    "beiming-forma": {
       "command": "npx",
       "args": ["-y", "-p", "beiming-forma-3d", "beiming-forma-3d-mcp"]
     }
@@ -39,10 +39,10 @@ Add to your MCP client config (Claude Code, Cursor, Codex, Antigravity, etc.) �
 
 ## 2. Use via Shell / Unix CLI (`beiming-forma`)
 
-If your agent already has a shell tool, you don't even need MCP—pipe scripts directly into `forma`:
+If your agent already has a shell tool, you don't even need MCP—pipe scripts directly into `beiming-forma`:
 
 ```bash
-# 1. Read the compact zero-shot language spec (~485 o200k tokens) and optional topics
+# 1. Read the compact zero-shot language spec (~598 o200k tokens) and optional topics
 beiming-forma spec
 beiming-forma spec --topic deform   # also: curves, uv, remesh, scene
 

@@ -5,21 +5,21 @@ Forma Wave 3 Full-Stack Multi-Kernel Plateau-Aware Autoresearch Engine (Colab).
 Targets FOUR high-leverage pure-Rust kernels sequentially, stopping each phase ONLY
 when it genuinely plateaus (and keeping ONLY strictly verified 1:1 parity wins):
 
-  Phase 1: `crates/forma-core/src/uv.rs`
+  Phase 1: `crates/beiming-forma-core/src/uv.rs`
     - Child-chart LSCM memoization (cuts latency ~30-50%), 7-point fine multi-cut,
       Skyline Bottom-Left Min-Waste packer, tight outer-triangle compaction,
       and plateau-aware evolutionary search (12 diverse meshes, strict 128x128 non-overlap, inv==0).
-  Phase 2: `crates/forma-core/src/remesh.rs`
+  Phase 2: `crates/beiming-forma-core/src/remesh.rs`
     - Flat CSR Taubin neighbor graph (zero Vec<Vec> allocs), 2-step surface-normal
       volume calibration, and plateau-aware evolutionary search (6 remesh meshes + bisect, WT=ok NM=0).
-  Phase 3: `crates/forma-core/src/ops.rs` (Link-Condition QEM `decimate_mesh`)
+  Phase 3: `crates/beiming-forma-core/src/ops.rs` (Link-Condition QEM `decimate_mesh`)
     - Exact analytical 3x3 symmetric QEM optimal vertex solve (Cramer's rule + AABB clamp),
       fast edge dedup, and evolutionary tuning (5-mesh decimate suite, WT=ok NM=0).
-  Phase 4: `crates/forma-core/src/render.rs` (4-View Headless Studio PNG Renderer)
+  Phase 4: `crates/beiming-forma-core/src/render.rs` (4-View Headless Studio PNG Renderer)
     - Precomputed 288-entry reversed Fixed-Huffman LUT + u64 BitWriter, first-byte-guarded LZ77,
       256-entry CRC32 table, incremental Z-stepping in `draw_tri` — verified with BIT-EXACT RGB pixel parity!
 
-Final Gate: `cargo test --release -p forma-core -- --test-threads=1` + `perf_bench`.
+Final Gate: `cargo test --release -p beiming-forma-core -- --test-threads=1` + `perf_bench`.
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 
 ROOT = Path(__file__).resolve().parent.parent
-FORMA_BIN = ROOT / "target" / "release" / "forma"
+FORMA_BIN = ROOT / "target" / "release" / "beiming-forma"
 
 UV_SUITE: List[Tuple[str, str]] = [
     ("box",       "m = box(2, 1.5, 1) | unwrap(45, 0.01)"),
@@ -92,7 +92,7 @@ def cargo_env() -> Dict[str, str]:
 
 def build_forma() -> Tuple[bool, str]:
     p = subprocess.run(
-        ["cargo", "build", "--release", "-p", "forma-cli"],
+        ["cargo", "build", "--release", "-p", "beiming-forma-cli"],
         cwd=str(ROOT),
         env=cargo_env(),
         text=True,
@@ -104,7 +104,7 @@ def build_forma() -> Tuple[bool, str]:
 
 def run_rust_tests() -> Tuple[bool, str]:
     p = subprocess.run(
-        ["cargo", "test", "--release", "-p", "forma-core", "--", "--test-threads=1"],
+        ["cargo", "test", "--release", "-p", "beiming-forma-core", "--", "--test-threads=1"],
         cwd=str(ROOT),
         env=cargo_env(),
         text=True,
@@ -116,7 +116,7 @@ def run_rust_tests() -> Tuple[bool, str]:
 
 def run_perf_bench() -> Tuple[bool, Dict[str, float], str]:
     p = subprocess.run(
-        ["cargo", "run", "--release", "-p", "forma-core", "--example", "perf_bench"],
+        ["cargo", "run", "--release", "-p", "beiming-forma-core", "--example", "perf_bench"],
         cwd=str(ROOT),
         env=cargo_env(),
         text=True,
@@ -382,7 +382,7 @@ def compute_ref_vols(suite: List[Tuple[str, str, str]]) -> Dict[str, float]:
 
 
 # ---------------------------------------------------------------------------
-# Phase 1 Structural Patches: `crates/forma-core/src/uv.rs`
+# Phase 1 Structural Patches: `crates/beiming-forma-core/src/uv.rs`
 # ---------------------------------------------------------------------------
 
 def patch_u3_memoize_child_charts(src: str) -> Optional[str]:
@@ -656,7 +656,7 @@ def patch_u3_exact_minmax_compact(src: str) -> Optional[str]:
 
 
 # ---------------------------------------------------------------------------
-# Phase 2 Structural Patches: `crates/forma-core/src/remesh.rs`
+# Phase 2 Structural Patches: `crates/beiming-forma-core/src/remesh.rs`
 # ---------------------------------------------------------------------------
 
 def patch_r3_flat_csr_taubin(src: str) -> Optional[str]:
@@ -794,7 +794,7 @@ def patch_r3_two_step_vol_cal(src: str) -> Optional[str]:
 
 
 # ---------------------------------------------------------------------------
-# Phase 3 Structural Patches: `crates/forma-core/src/ops.rs` (`decimate_mesh`)
+# Phase 3 Structural Patches: `crates/beiming-forma-core/src/ops.rs` (`decimate_mesh`)
 # ---------------------------------------------------------------------------
 
 def patch_d3_exact_3x3_qem_solve(src: str) -> Optional[str]:
@@ -893,7 +893,7 @@ def patch_d3_area_weighted_quadrics(src: str) -> Optional[str]:
 
 
 # ---------------------------------------------------------------------------
-# Phase 4 Structural Patches: `crates/forma-core/src/render.rs` (Exact Pixel Parity!)
+# Phase 4 Structural Patches: `crates/beiming-forma-core/src/render.rs` (Exact Pixel Parity!)
 # ---------------------------------------------------------------------------
 
 def patch_p3_fast_huffman_and_lz77(src: str) -> Optional[str]:
@@ -1222,10 +1222,10 @@ def mutate_active_params(
 def save_checkpoint(out_dir: Path, log_rows: List[Dict[str, Any]], summary: Dict[str, Any]) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for rel in [
-        "crates/forma-core/src/uv.rs",
-        "crates/forma-core/src/remesh.rs",
-        "crates/forma-core/src/ops.rs",
-        "crates/forma-core/src/render.rs",
+        "crates/beiming-forma-core/src/uv.rs",
+        "crates/beiming-forma-core/src/remesh.rs",
+        "crates/beiming-forma-core/src/ops.rs",
+        "crates/beiming-forma-core/src/render.rs",
     ]:
         shutil.copy2(ROOT / rel, out_dir / Path(rel).name)
     diff = subprocess.run(["git", "diff"], cwd=str(ROOT), text=True, capture_output=True).stdout
@@ -1285,10 +1285,10 @@ def main() -> None:
     if args.dry_run:
         print("\n[DRY-RUN] Verifying all 9 Wave 3 structural patches match cleanly...")
         for rel, patches in [
-            ("crates/forma-core/src/uv.rs", [("U3-1 Memoize", patch_u3_memoize_child_charts), ("U3-2 Skyline", patch_u3_skyline_packer), ("U3-3 TightMinMax", patch_u3_exact_minmax_compact)]),
-            ("crates/forma-core/src/remesh.rs", [("R3-1 CSR Taubin", patch_r3_flat_csr_taubin), ("R3-2 2-Step VolCal", patch_r3_two_step_vol_cal)]),
-            ("crates/forma-core/src/ops.rs", [("D3-1 3x3 QEM Solve", patch_d3_exact_3x3_qem_solve), ("D3-2 Area-Weighted QEM", patch_d3_area_weighted_quadrics)]),
-            ("crates/forma-core/src/render.rs", [("P3-1 FastHuffman+LZ77", patch_p3_fast_huffman_and_lz77), ("P3-2 IncrZ", patch_p3_incremental_z_and_crc_lut)]),
+            ("crates/beiming-forma-core/src/uv.rs", [("U3-1 Memoize", patch_u3_memoize_child_charts), ("U3-2 Skyline", patch_u3_skyline_packer), ("U3-3 TightMinMax", patch_u3_exact_minmax_compact)]),
+            ("crates/beiming-forma-core/src/remesh.rs", [("R3-1 CSR Taubin", patch_r3_flat_csr_taubin), ("R3-2 2-Step VolCal", patch_r3_two_step_vol_cal)]),
+            ("crates/beiming-forma-core/src/ops.rs", [("D3-1 3x3 QEM Solve", patch_d3_exact_3x3_qem_solve), ("D3-2 Area-Weighted QEM", patch_d3_area_weighted_quadrics)]),
+            ("crates/beiming-forma-core/src/render.rs", [("P3-1 FastHuffman+LZ77", patch_p3_fast_huffman_and_lz77), ("P3-2 IncrZ", patch_p3_incremental_z_and_crc_lut)]),
         ]:
             s = (ROOT / rel).read_text()
             for pname, fn in patches:
@@ -1310,8 +1310,8 @@ def main() -> None:
     # =========================================================================
     # PHASE 1: UV.RS
     # =========================================================================
-    print("\n--- PHASE 1: crates/forma-core/src/uv.rs ---", flush=True)
-    uv_p = ROOT / "crates/forma-core/src/uv.rs"
+    print("\n--- PHASE 1: crates/beiming-forma-core/src/uv.rs ---", flush=True)
+    uv_p = ROOT / "crates/beiming-forma-core/src/uv.rs"
     best_uv, best_uv_s = uv_base, uv_base["score"]
     uv_r = 0
 
@@ -1381,8 +1381,8 @@ def main() -> None:
     # =========================================================================
     # PHASE 2: REMESH.RS
     # =========================================================================
-    print("\n--- PHASE 2: crates/forma-core/src/remesh.rs ---", flush=True)
-    rm_p = ROOT / "crates/forma-core/src/remesh.rs"
+    print("\n--- PHASE 2: crates/beiming-forma-core/src/remesh.rs ---", flush=True)
+    rm_p = ROOT / "crates/beiming-forma-core/src/remesh.rs"
     best_rm, best_rm_s = rm_base, rm_base["score"]
     rm_r = 0
 
@@ -1447,8 +1447,8 @@ def main() -> None:
     # =========================================================================
     # PHASE 3: OPS.RS (QEM DECIMATION)
     # =========================================================================
-    print("\n--- PHASE 3: crates/forma-core/src/ops.rs (QEM Decimation) ---", flush=True)
-    ops_p = ROOT / "crates/forma-core/src/ops.rs"
+    print("\n--- PHASE 3: crates/beiming-forma-core/src/ops.rs (QEM Decimation) ---", flush=True)
+    ops_p = ROOT / "crates/beiming-forma-core/src/ops.rs"
     best_dec, best_dec_s = dec_base, dec_base["score"]
     dec_r = 0
 
@@ -1509,8 +1509,8 @@ def main() -> None:
     # =========================================================================
     # PHASE 4: RENDER.RS (1:1 BIT-EXACT RGB PIXEL PARITY!)
     # =========================================================================
-    print("\n--- PHASE 4: crates/forma-core/src/render.rs (Bit-Exact PNG Parity!) ---", flush=True)
-    ren_p = ROOT / "crates/forma-core/src/render.rs"
+    print("\n--- PHASE 4: crates/beiming-forma-core/src/render.rs (Bit-Exact PNG Parity!) ---", flush=True)
+    ren_p = ROOT / "crates/beiming-forma-core/src/render.rs"
     best_ren_us = pb_base["render_us"]
     ren_r = 0
 
@@ -1563,7 +1563,7 @@ def main() -> None:
     # =========================================================================
     # FINAL FULL VERIFICATION GATE
     # =========================================================================
-    print("\n--- FINAL GATE: cargo test --release -p forma-core + perf_bench ---", flush=True)
+    print("\n--- FINAL GATE: cargo test --release -p beiming-forma-core + perf_bench ---", flush=True)
     ok_t, out_t = run_rust_tests()
     ok_pf, pb_final, _ = run_perf_bench()
     summary["final"] = {

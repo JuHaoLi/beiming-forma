@@ -87,7 +87,7 @@ def call_openrouter(
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/beiming/forma",
+            "HTTP-Referer": "https://github.com/JuHaoLi/beiming-forma",
             "X-Title": "forma-3d-bench",
         },
         method="POST",

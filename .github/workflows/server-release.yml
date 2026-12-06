@@ -31,36 +31,36 @@ jobs:
       - name: Install musl & zip tools
         run: sudo apt-get update && sudo apt-get install -y musl-tools zip
 
-      - name: Build static forma CLI & forma-server (${{ matrix.target }})
+      - name: Build static beiming-forma CLI & beiming-forma-server (${{ matrix.target }})
         env:
           RUSTFLAGS: "--remap-path-prefix=/home/runner=/home -C target-feature=+crt-static ${{ matrix.extra_rustflags }}"
         run: |
-          cargo build --locked --profile static-release --target ${{ matrix.target }} -p forma-cli -p forma-server
+          cargo build --locked --profile static-release --target ${{ matrix.target }} -p beiming-forma-cli -p beiming-forma-server
           out="target/${{ matrix.target }}/static-release"
-          ls -lh "$out/forma" "$out/forma-server"
-          file "$out/forma" "$out/forma-server"
+          ls -lh "$out/beiming-forma" "$out/beiming-forma-server"
+          file "$out/beiming-forma" "$out/beiming-forma-server"
 
-          tar -czf "forma-linux-${{ matrix.arch }}-musl.tar.gz" -C "$out" forma
-          tar -czf "forma-server-linux-${{ matrix.arch }}-musl.tar.gz" -C "$out" forma-server
+          tar -czf "beiming-forma-linux-${{ matrix.arch }}-musl.tar.gz" -C "$out" beiming-forma
+          tar -czf "beiming-forma-server-linux-${{ matrix.arch }}-musl.tar.gz" -C "$out" beiming-forma-server
 
           # Single-file offline sandbox kit (ChatGPT VM, AWS Lambda Python, air-gapped containers)
           mkdir -p dist/sandbox
-          cp "$out/forma" dist/sandbox/forma
+          cp "$out/beiming-forma" dist/sandbox/beiming-forma
           cp sandbox/forma.py dist/sandbox/forma.py
           cp SKILL.md dist/sandbox/SKILL.md
-          chmod +x dist/sandbox/forma
-          (cd dist/sandbox && zip -9 "../../forma-sandbox-linux-${{ matrix.arch }}.zip" forma forma.py SKILL.md)
+          chmod +x dist/sandbox/beiming-forma
+          (cd dist/sandbox && zip -9 "../../beiming-forma-sandbox-linux-${{ matrix.arch }}.zip" beiming-forma forma.py SKILL.md)
 
       - name: Smoke test x86_64 static binary & offline sandbox kit
         if: matrix.arch == 'x86_64'
         run: |
           out="target/${{ matrix.target }}/static-release"
-          ldd "$out/forma" 2>&1 | grep -qiE "not a dynamic executable|statically linked"
-          ldd "$out/forma-server" 2>&1 | grep -qiE "not a dynamic executable|statically linked"
-          printf 'flange = box(4,2,0.4) | cut(cyl(0.5,1))\n' | "$out/forma" eval --strict --out /tmp/ci_flange.glb --render /tmp/ci_flange.png
+          ldd "$out/beiming-forma" 2>&1 | grep -qiE "not a dynamic executable|statically linked"
+          ldd "$out/beiming-forma-server" 2>&1 | grep -qiE "not a dynamic executable|statically linked"
+          printf 'flange = box(4,2,0.4) | cut(cyl(0.5,1))\n' | "$out/beiming-forma" eval --strict --out /tmp/ci_flange.glb --render /tmp/ci_flange.png
           python3 - <<'PY'
           import sys, zipfile
-          zipfile.ZipFile("forma-sandbox-linux-x86_64.zip").extractall("/tmp/ci_sandbox")
+          zipfile.ZipFile("beiming-forma-sandbox-linux-x86_64.zip").extractall("/tmp/ci_sandbox")
           sys.path.insert(0, "/tmp/ci_sandbox")
           import forma
           obs = forma.eval_pipe("flange = box(4,2,0.4) | cut(cyl(0.5,1))", strict=True)
@@ -74,17 +74,17 @@ jobs:
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: forma-static-linux-${{ matrix.arch }}
+          name: beiming-forma-static-linux-${{ matrix.arch }}
           path: |
-            forma-linux-${{ matrix.arch }}-musl.tar.gz
-            forma-server-linux-${{ matrix.arch }}-musl.tar.gz
-            forma-sandbox-linux-*.zip
+            beiming-forma-linux-${{ matrix.arch }}-musl.tar.gz
+            beiming-forma-server-linux-${{ matrix.arch }}-musl.tar.gz
+            beiming-forma-sandbox-linux-*.zip
 
       - name: Attach static binaries to GitHub Release
         if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/server-v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            forma-linux-${{ matrix.arch }}-musl.tar.gz
-            forma-server-linux-${{ matrix.arch }}-musl.tar.gz
-            forma-sandbox-linux-*.zip
+            beiming-forma-linux-${{ matrix.arch }}-musl.tar.gz
+            beiming-forma-server-linux-${{ matrix.arch }}-musl.tar.gz
+            beiming-forma-sandbox-linux-*.zip

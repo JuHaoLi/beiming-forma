@@ -36,10 +36,10 @@
     "./wasm/beiming-forma.wasm": "./wasm/beiming-forma.wasm"
   },
   "bin": {
-    "beiming-forma": "bin/forma.mjs",
-    "beiming-forma-3d": "bin/forma.mjs",
-    "beiming-forma-mcp": "bin/forma-mcp.mjs",
-    "beiming-forma-3d-mcp": "bin/forma-mcp.mjs"
+    "beiming-forma": "bin/beiming-forma.mjs",
+    "beiming-forma-3d": "bin/beiming-forma.mjs",
+    "beiming-forma-mcp": "bin/beiming-forma-mcp.mjs",
+    "beiming-forma-3d-mcp": "bin/beiming-forma-mcp.mjs"
   },
   "files": [
     "bin/",
@@ -76,11 +76,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/beiming/forma.git"
+    "url": "git+https://github.com/JuHaoLi/beiming-forma.git"
   },
-  "homepage": "https://github.com/beiming/forma#readme",
+  "homepage": "https://github.com/JuHaoLi/beiming-forma#readme",
   "bugs": {
-    "url": "https://github.com/beiming/forma/issues"
+    "url": "https://github.com/JuHaoLi/beiming-forma/issues"
   },
   "engines": {
     "node": ">=18.0.0"

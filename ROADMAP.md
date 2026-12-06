@@ -16,7 +16,7 @@ A quick look at what works today, what's up next, and where to jump in. See [`CO
 |---|---|---|---|
 | **Core & Craftsmanship** | Curved-tool fuzzing, bevel clamping, `--critique` lint, `assert` spatial contracts, `def` macros, cutaway/wire previews | [`contribute/craftsmanship.md`](contribute/craftsmanship.md) | [Milestone #1](https://github.com/beiming/beiming-forma/milestone/1) |
 | **3D Printing (`beiming-forma-print` Tier 2/3)** | Tier 1 shipped (`crates/beiming-forma-print`); next: SLA suction-cup/hollowing, 2D plate nesting, auto-split dovetails, PIP hinges/joints, `@beiming-forma-3d/print` WASM, optional slicer CLI & LAN dispatch | [`contribute/beiming-forma-print.md`](contribute/beiming-forma-print.md) | [Milestone #2](https://github.com/beiming/beiming-forma/milestone/2) |
-| **Unreal Engine (`forma-ue`)** | Opt-in crate: `UCX_`/`UBX_` collision hulls, lightmap UV2, auto-LODs, pure-Rust `.usda` (OpenUSD) | [`contribute/forma-ue.md`](contribute/forma-ue.md) | [Milestone #3](https://github.com/beiming/beiming-forma/milestone/3) |
+| **Unreal Engine (`beiming-forma-ue`)** | Opt-in crate: `UCX_`/`UBX_` collision hulls, lightmap UV2, auto-LODs, pure-Rust `.usda` (OpenUSD) | [`contribute/beiming-forma-ue.md`](contribute/beiming-forma-ue.md) | [Milestone #3](https://github.com/beiming/beiming-forma/milestone/3) |
 
 *Later / Deferred:* Curvature-aligned quad retopology (`forma-retopo`) — feasibility note in [`contribute/retopo.md`](contribute/retopo.md).
 
