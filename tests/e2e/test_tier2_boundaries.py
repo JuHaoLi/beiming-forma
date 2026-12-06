@@ -965,6 +965,9 @@ def t2_13_2() -> None:
         # export.rs carries a #[allow(unused_mut)] so the cfg-gated macOS
         # Blender-path push stays warning-free on Linux; logic unchanged.
         ":(exclude)crates/beiming-forma-core/src/export.rs",
+        # examples/perf_bench.rs carries a doc-comment-only run-command fix
+        # (-p forma-core -> -p beiming-forma-core); logic untouched.
+        ":(exclude)crates/beiming-forma-core/examples/perf_bench.rs",
     ])
     assert diff.returncode == 0
     assert diff.stdout.strip() == "", f"Core crates modified vs merge-base {base}:\n{diff.stdout[:800]}"
