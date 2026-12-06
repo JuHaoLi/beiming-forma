@@ -32,7 +32,7 @@ flowchart LR
 - **`beiming-forma-core`**: The double-precision (`f64`) polyhedral modeling kernel. It owns `PolyMesh` storage, semantic face/edge selectors, BVH-localized tolerance-guided CSG booleans with coplanar tie-breaking and perturbation retry, subdivision and bevel/shell/deform/curve/UV/remesh modifiers, the `Scene` transaction manager, `MeshInvariants`, the pure-Rust software PNG rasterizer and SVG orthographic drafter, the `Unit` model, and all native exporters/importers.
 - **`beiming-forma-lang`**: The language front end. It implements the `Forma-Pipe` pipeline dialect, the line-oriented `Forma-DSL` compact dialect, the embedded GBNF grammar (`grammar/beiming-forma_pipe.gbnf`), and the compiled core and on-demand topic specifications.
 - **`beiming-forma-cli`**: The native command-line binary (`beiming-forma`). It wires terminal flags and exit codes onto `beiming-forma-lang` and `beiming-forma-core` (including the `.blend` Blender bridge in `beiming-forma-core::export`).
-- **`beiming-forma-mcp`**: The native stdio JSON-RPC 2.0 MCP server (`beiming-forma-mcp`). It exposes exactly four tools (`eval`, `inspect`, `tx`, `export`) within the strict `< 800` `o200k` token budget (`723` tokens).
+- **`beiming-forma-mcp`**: The native stdio JSON-RPC 2.0 MCP server (`beiming-forma-mcp`). It exposes exactly four tools (`eval`, `inspect`, `tx`, `export`) within the strict `< 1250` `o200k` token budget (`1,006` tokens measured).
 
 ### Opt-in surfaces (excluded from `default-members`)
 

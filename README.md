@@ -10,7 +10,7 @@ Beiming-Forma replaces headless Blender's 3D mesh modeling, boolean, and studio-
 
 | Metric                               | Stock Headless Blender 5.3 (`bpy`) | **Beiming-Forma**                                         | Improvement                       |
 | ------------------------------------ | ----------------------------------:| -------------------------------------------------:| ---------------------------------:|
-| **Cold-Start Eval + GLB Export**     | 1,306.8 ms                         | **15.3 ms** 8-model suite (`3.9 ms` batch flange) | **~77×–89× faster**               |
+| **Cold-Start Eval + GLB Export**     | 1,306.8 ms                         | **12.4 ms** 8-model suite (`3.3 ms` batch flange) | **~105× faster**                  |
 | **Completion Tokens (12-model avg)** | 294,661 total                      | **84,551 total**                                  | **3.49× fewer** (up to **15.5×**) |
 | **Pass Rate (12 models / 9 labs)**   | 79.1% (`bpy`)                      | **95.5% – 100%**                                  | **+16.4 pp**                      |
 | **Binary / Install Footprint**       | 953 MB                             | **~2.8 MB** native (**~1.1 MB** WASM)    | **~340× smaller**                 |
@@ -266,8 +266,8 @@ Verified across **100 diverse 3D models & assemblies** spanning `um`/`mm`/`cm`/`
 | **Large Scenes (`>=10` parts, median tokens)**            | 5,531             | **1,922**                | **-64.9%**                                |
 | **Incremental Edit (delta-first `observe()`, median)**    | 609 tok           | **166 tok**              | **-77.8%**                                |
 | **Single-Part `inspect(part=...)` (median)**              | 637 tok           | **110 tok**              | **-82.4%**                                |
-| **8-Model CSG Kernel Suite (`perf_bench`, 5-run median)** | 24.11 ms          | **15.25 ms**             | **1.58× faster** (`subdiv_mug` **2.45×**) |
-| **512×512 4-View Studio Render (`render_512px`)**         | 4.67 ms           | **2.81 ms**              | **1.66× faster** (`-39.8%`)               |
+| **8-Model CSG Kernel Suite (`perf_bench`, 5-run median)** | 24.11 ms          | **12.41 ms**             | **1.94× faster** (`subdiv_mug` **2.45×**) |
+| **512×512 4-View Studio Render (`render_512px`)**         | 4.67 ms           | **3.43 ms**              | **1.36× faster** (`-26.6%`)               |
 | **Layer A `beiming-forma lint` (28-model Track D suite)**         | —                 | **0% FPR · 100% Recall** | **0 extra tokens** on clean `--critique`  |
 
 Full logs and methodology: [`docs/EXTENDED_BENCHMARK_REPORT.md`](docs/EXTENDED_BENCHMARK_REPORT.md) · [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md) · [`bench/results/stress_matrix_100.json`](bench/results/stress_matrix_100.json).

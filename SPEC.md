@@ -34,7 +34,7 @@ Profile：`wasm-release`（opt-level z + lto + strip）、`static-release`（lto
 **MCP（`crates/beiming-forma-mcp/src/main.rs`）**：4 tools — `eval`@76 / `inspect`@93 / `tx`@109 / `export`@121；serverInfo name `beiming-forma-mcp`；`--log` / `FORMA_MCP_LOG` JSONL 会话日志。
 **Server 沙箱常量（`crates/beiming-forma-server/src/main.rs`）**：`MAX_BODY_BYTES = 16 MiB`@25 · `MAX_HEADER_LINE_BYTES = 16 KiB`@26 · `REQUEST_READ_DEADLINE = 15 s`@27；408 超时应答；5 s 测试超时。
 **测试资产**：core 11 个测试文件（adversarial_soundness / boolean_seams / clearance_fit / feature_extraction / fuzz_features / fuzz_invariants / issue_regressions / kernel_tests / mcp_ergonomics / regression_fixes / units_export / audit_regressions / ergonomics_scent）；lang 6 个（fuzz_expressiveness / lang_expressiveness / lint_critique / validation 等）；`tests/e2e/`（run_e2e.py + tier1–4 + helpers.py + fixtures/）；`tests/npm_smoke.mjs`（`npm test` 入口）；`bench/`（gate_verify.py / stress_matrix_100.py / eval_* 系列）。
-**产物口径**：native ~1.7 MB；`wasm/beiming-forma.wasm` 当前 1,259,918 B（≈1.20 MiB，见 §1.3 口径对账）；README 头条指标：15.3 ms 冷启动 eval+GLB 8 模型套件（bpy 1306.8 ms，~77–89×）、84,551 vs 294,661 completion tokens（3.49×）、95.5–100% vs 79.1% 通过率、6–14 MB RSS vs 223 MB、MCP schema ~900 o200k tokens。
+**产物口径**：native ~2.8 MB；`wasm/beiming-forma.wasm` 当前 1,127,335 B（≈1.08 MiB，`wasm-opt -Oz` 后产物，见 §1.3 口径对账）；README 头条指标：12.41 ms 冷启动 eval+GLB 8 模型套件（bpy 1306.8 ms，~105×）、84,551 vs 294,661 completion tokens（3.49×）、95.5–100% vs 79.1% 通过率、6–14 MB RSS vs 223 MB、MCP schema 1,006 o200k tokens（门限 < 1250）。
 
 ### 0.3 已落地 vs 待建 总览
 
