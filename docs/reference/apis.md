@@ -1,6 +1,6 @@
 # MCP, JS/TS/Edge, and HTTP API reference
 
-Exact interface contracts verified against `beiming/beiming-forma` `v0.4.5` (`crates/beiming-forma-mcp/src/main.rs`, `bin/beiming-forma-mcp.mjs`, `lib/edge.mjs`, `lib/workerd.mjs`, `lib/index.mjs`, `lib/index.d.ts`, and `crates/beiming-forma-server/src/main.rs`).
+Exact interface contracts verified against `JuHaoLi/beiming-forma` `v0.4.5` (`crates/beiming-forma-mcp/src/main.rs`, `bin/beiming-forma-mcp.mjs`, `lib/edge.mjs`, `lib/workerd.mjs`, `lib/index.mjs`, `lib/index.d.ts`, and `crates/beiming-forma-server/src/main.rs`).
 
 ## MCP stdio JSON-RPC 2.0 API
 
@@ -9,7 +9,7 @@ Exact interface contracts verified against `beiming/beiming-forma` `v0.4.5` (`cr
 - **Protocol version**: `"2024-11-05"`.
 - **Server identity**: `{ "name": "beiming-forma-mcp", "version": "0.4.5" }`.
 - **Supported methods**: `initialize`, `ping`, `tools/list`, `tools/call`.
-- **Token footprint**: `721` `o200k` tokens across all 4 tool definitions (hard contributor ceiling `< 800`).
+- **Token footprint**: `1,006` `o200k` tokens across all 4 tool definitions (hard contributor ceiling `< 1250`, enforced by e2e T1-13-4).
 
 ### MCP tools
 
