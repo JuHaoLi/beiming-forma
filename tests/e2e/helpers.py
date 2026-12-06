@@ -1,4 +1,4 @@
-"""Opaque-box E2E test helpers for forma-print (Python 3 stdlib + optional tiktoken)."""
+"""Opaque-box E2E test helpers for beiming-forma-print (Python 3 stdlib + optional tiktoken)."""
 
 from __future__ import annotations
 
@@ -27,9 +27,9 @@ RESEARCH_DIR = REPO_ROOT / "research"
 CRATES_DIR = REPO_ROOT / "crates"
 
 BASELINE_SIZES = {
-    "beiming-forma": 1818160,
-    "beiming-forma-mcp": 1775040,
-    "wasm": 786102,
+    "beiming-forma": 2943320,
+    "beiming-forma-mcp": 2972080,
+    "wasm": 1127335,
 }
 
 EXPECTED_PRINTER_VOLUMES_MM: dict[str, tuple[float, float, float]] = {
@@ -99,7 +99,7 @@ _FORMA_PRINT_BUILT: pathlib.Path | None = None
 
 
 class SkipNotBuilt(Exception):
-    """Raised when an optional artifact (forma-print or research/) is not built yet."""
+    """Raised when an optional artifact (beiming-forma-print or research/) is not built yet."""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -185,7 +185,7 @@ def find_forma_bin() -> pathlib.Path:
     ):
         if candidate and pathlib.Path(candidate).is_file():
             return pathlib.Path(candidate)
-    raise FileNotFoundError("Core binary target/release/forma not found")
+    raise FileNotFoundError("Core binary target/release/beiming-forma not found")
 
 
 def find_forma_mcp_bin() -> pathlib.Path:
@@ -196,7 +196,7 @@ def find_forma_mcp_bin() -> pathlib.Path:
     ):
         if candidate and pathlib.Path(candidate).is_file():
             return pathlib.Path(candidate)
-    raise FileNotFoundError("Core binary target/release/forma-mcp not found")
+    raise FileNotFoundError("Core binary target/release/beiming-forma-mcp not found")
 
 
 def find_forma_print_bin() -> pathlib.Path:
@@ -243,7 +243,7 @@ def find_forma_print_bin() -> pathlib.Path:
         _FORMA_PRINT_BUILT = debug_bin
         return debug_bin
 
-    raise SkipNotBuilt("forma-print crate/binary not yet created or built")
+    raise SkipNotBuilt("beiming-forma-print crate/binary not yet created or built")
 
 
 def require_forma_print() -> pathlib.Path:
@@ -314,20 +314,20 @@ def run_forma_print_json(
     proc = run_forma_print(full_args, stdin_text=stdin_text, timeout=timeout)
     if not allow_nonzero and proc.returncode != 0:
         raise AssertionError(
-            f"forma-print {' '.join(full_args)} exited {proc.returncode}:\n"
+            f"beiming-forma-print {' '.join(full_args)} exited {proc.returncode}:\n"
             f"STDOUT: {proc.stdout}\nSTDERR: {proc.stderr}"
         )
     raw = proc.stdout.strip()
     if not raw:
         raise AssertionError(
-            f"Expected JSON stdout from forma-print {' '.join(full_args)}, got empty.\n"
+            f"Expected JSON stdout from beiming-forma-print {' '.join(full_args)}, got empty.\n"
             f"rc={proc.returncode} stderr={proc.stderr}"
         )
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise AssertionError(
-            f"Invalid JSON from forma-print {' '.join(full_args)}: {exc}\nRAW:\n{raw}"
+            f"Invalid JSON from beiming-forma-print {' '.join(full_args)}: {exc}\nRAW:\n{raw}"
         ) from exc
     return proc, parsed
 
@@ -337,7 +337,7 @@ def verify_forma_fixture(path: pathlib.Path, *, expect_ok: bool = True) -> dict[
     if expect_ok:
         if proc.returncode != 0:
             raise AssertionError(
-                f"Valid fixture {path.name} failed forma eval --strict (rc={proc.returncode}): "
+                f"Valid fixture {path.name} failed beiming-forma eval --strict (rc={proc.returncode}): "
                 f"{proc.stdout} {proc.stderr}"
             )
         data = json.loads(proc.stdout)
@@ -356,7 +356,7 @@ def verify_forma_fixture(path: pathlib.Path, *, expect_ok: bool = True) -> dict[
         return data
     else:
         if proc.returncode == 0:
-            raise AssertionError(f"Invalid fixture {path.name} unexpectedly passed forma eval!")
+            raise AssertionError(f"Invalid fixture {path.name} unexpectedly passed beiming-forma eval!")
         return {"ok": False, "returncode": proc.returncode, "output": proc.stdout or proc.stderr}
 
 
@@ -377,7 +377,7 @@ def count_o200k_tokens(obj_or_text: Any) -> int:
 
 
 class McpClient:
-    """Line-delimited JSON-RPC 2.0 stdio client for forma-mcp and forma-print --mcp."""
+    """Line-delimited JSON-RPC 2.0 stdio client for beiming-forma-mcp and beiming-forma-print --mcp."""
 
     def __init__(self, cmd: list[str], *, cwd: pathlib.Path = REPO_ROOT, timeout: float = 15.0):
         self.cmd = [str(c) for c in cmd]
@@ -466,7 +466,7 @@ class McpClient:
             {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {},
-                "clientInfo": {"name": "forma-print-e2e", "version": "1.0.0"},
+                "clientInfo": {"name": "beiming-forma-print-e2e", "version": "1.0.0"},
             },
         )
         if "error" in resp:
@@ -997,7 +997,7 @@ def write_binary_box_stl(
         (p100, p110, p111),
         (p100, p111, p101),
     ]
-    buf = bytearray(b"forma-print e2e generated binary STL".ljust(80, b"\x00"))
+    buf = bytearray(b"beiming-forma-print e2e generated binary STL".ljust(80, b"\x00"))
     buf.extend(struct.pack("<I", len(tris)))
     for a, b, c in tris:
         ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]

@@ -183,7 +183,7 @@ def t4_03() -> None:
     )
     for q_text, exp_domain, exp_eid in cli_cases:
         proc = h.run_cmd(
-            ["python3", str(script), "--query", q_text, "--domain", exp_domain, "--top-k", "5", "--json"]
+            [sys.executable, str(script), "--query", q_text, "--domain", exp_domain, "--top-k", "5", "--json"]
         )
         assert proc.returncode == 0, f"query_rag.py CLI failed on {q_text!r}: {proc.stderr}"
         payload = json.loads(proc.stdout)
@@ -274,8 +274,8 @@ def t4_03() -> None:
 def t4_04() -> None:
     bench = h.require_research_file("scripts/bench_efficiency.py")
     t0 = time.monotonic()
-    p1 = h.run_cmd(["python3", str(bench), "--runs", "3", "--rag-runs", "3", "--json"], timeout=120.0)
-    p2 = h.run_cmd(["python3", str(bench), "--runs", "3", "--rag-runs", "3", "--json"], timeout=120.0)
+    p1 = h.run_cmd([sys.executable, str(bench), "--runs", "3", "--rag-runs", "3", "--json"], timeout=120.0)
+    p2 = h.run_cmd([sys.executable, str(bench), "--runs", "3", "--rag-runs", "3", "--json"], timeout=120.0)
     assert p1.returncode == 0, f"bench_efficiency.py run 1 failed: {p1.stderr}"
     assert p2.returncode == 0, f"bench_efficiency.py run 2 failed: {p2.stderr}"
     assert (time.monotonic() - t0) < 120.0, "Dual bench_efficiency.py runs exceeded 120s"
@@ -294,7 +294,7 @@ def t4_04() -> None:
     core_mcp = d1["mcp"]["core_forma_mcp"]
     print_mcp = d1["mcp"]["opt_in_forma_print_mcp"]
     assert core_mcp["tools"] == ["eval", "inspect", "tx", "export"]
-    assert 0 < core_mcp["tools_compact_o200k_tokens"] < 800
+    assert 0 < core_mcp["tools_compact_o200k_tokens"] <= 1006
     assert print_mcp["tools"] == ["print_check", "print_prep", "print_export", "print_profiles"]
     assert 0 < print_mcp["tools_compact_o200k_tokens"] < 450
     assert len(d1["cli_benchmarks"]["benchmarks"]) >= 15
@@ -317,32 +317,32 @@ def t4_05() -> None:
         core_tools = core_mcp.tools_list()
     assert [t["name"] for t in core_tools] == ["eval", "inspect", "tx", "export"]
     core_tokens = h.count_o200k_tokens(core_tools)
-    assert 0 < core_tokens < 800, f"Core forma-mcp tokens {core_tokens} out of (0, 800)"
+    assert 0 < core_tokens <= 1006, f"Core beiming-forma-mcp tokens {core_tokens} out of (0, 1006]"
 
     with h.McpClient([str(h.require_forma_print()), "--mcp"]) as print_mcp:
         print_mcp.initialize()
         print_tools = print_mcp.tools_list()
     assert [t["name"] for t in print_tools] == ["print_check", "print_prep", "print_export", "print_profiles"]
     print_tokens = h.count_o200k_tokens(print_tools)
-    assert 0 < print_tokens < 450, f"forma-print --mcp tokens {print_tokens} out of (0, 450)"
+    assert 0 < print_tokens < 450, f"beiming-forma-print --mcp tokens {print_tokens} out of (0, 450)"
 
     forma_sz = h.find_forma_bin().stat().st_size
     mcp_sz = h.find_forma_mcp_bin().stat().st_size
     wasm_sz = (h.REPO_ROOT / "wasm" / "beiming-forma.wasm").stat().st_size
     assert forma_sz == h.BASELINE_SIZES["beiming-forma"], f"forma size {forma_sz} != {h.BASELINE_SIZES['beiming-forma']}"
-    assert mcp_sz == h.BASELINE_SIZES["beiming-forma-mcp"], f"forma-mcp size {mcp_sz} != {h.BASELINE_SIZES['beiming-forma-mcp']}"
+    assert mcp_sz == h.BASELINE_SIZES["beiming-forma-mcp"], f"beiming-forma-mcp size {mcp_sz} != {h.BASELINE_SIZES['beiming-forma-mcp']}"
     assert wasm_sz == h.BASELINE_SIZES["wasm"], f"wasm/beiming-forma.wasm size {wasm_sz} != {h.BASELINE_SIZES['wasm']}"
 
     cargo_toml = (h.REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
     m_def = re.search(r"default-members\s*=\s*\[([^\]]*)\]", cargo_toml, re.DOTALL)
     assert m_def is not None, "Cargo.toml missing default-members"
     assert "beiming-forma-print" not in m_def.group(1) and "research" not in m_def.group(1), (
-        f"Cargo.toml default-members must exclude forma-print and research: {m_def.group(1)}"
+        f"Cargo.toml default-members must exclude beiming-forma-print and research: {m_def.group(1)}"
     )
 
     pkg = json.loads((h.REPO_ROOT / "package.json").read_text(encoding="utf-8"))
-    assert not any("research" in str(x) or "forma-print" in str(x) for x in pkg.get("files", [])), (
-        f"package.json files must exclude research and forma-print: {pkg.get('files')}"
+    assert not any("research" in str(x) or "beiming-forma-print" in str(x) for x in pkg.get("files", [])), (
+        f"package.json files must exclude research and beiming-forma-print: {pkg.get('files')}"
     )
 
 

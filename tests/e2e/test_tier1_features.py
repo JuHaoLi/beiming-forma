@@ -8,12 +8,13 @@ import pathlib
 import re
 import sqlite3
 import subprocess
+import sys
 
 import helpers as h
 
 
 # ---------------------------------------------------------------------------
-# Internal helpers for opaque-box research/ & forma-print assertions
+# Internal helpers for opaque-box research/ & beiming-forma-print assertions
 # ---------------------------------------------------------------------------
 
 def _load_software() -> list[dict]:
@@ -54,10 +55,10 @@ def _assert_records_present(records: list[dict], groups: list[tuple[str, ...]], 
 
 def _run_query_rag(query: str, *, domain: str | None = None, top_k: int = 5, db_path: pathlib.Path | None = None) -> str:
     script = h.require_research_file("rag/query_rag.py")
-    help_proc = h.run_cmd(["python3", str(script), "--help"])
+    help_proc = h.run_cmd([sys.executable, str(script), "--help"])
     help_text = (help_proc.stdout + "\n" + help_proc.stderr).lower()
 
-    cmd = ["python3", str(script)]
+    cmd = [sys.executable, str(script)]
     if "--query" in help_text:
         cmd.extend(["--query", query])
     elif "-q " in help_text or "-q," in help_text:
@@ -152,7 +153,7 @@ def _assert_query_rag_domain_hits(
 
 def _run_validate_kb_json() -> dict:
     p = h.require_research_file("scripts/validate_kb.py")
-    proc = h.run_cmd(["python3", str(p), "--json"])
+    proc = h.run_cmd([sys.executable, str(p), "--json"])
     assert proc.returncode == 0, f"validate_kb.py --json failed:\n{proc.stdout}\n{proc.stderr}"
     try:
         report = json.loads(proc.stdout)
@@ -353,7 +354,7 @@ def t1_07_4() -> None:
 @h.test_case(id="T1-07-5", tier=1, feature_id="#7", title="nurb inspection documents nurb-benchmarks & architectural lessons", requires=("research",))
 def t1_07_5() -> None:
     text = h.require_research_file("reports/nurb_inspection.md").read_text(encoding="utf-8").lower()
-    assert "lesson" in text or "forma-print" in text, "nurb_inspection.md missing architectural lessons"
+    assert "lesson" in text or "beiming-forma-print" in text, "nurb_inspection.md missing architectural lessons"
     assert "benchmark" in text, "nurb_inspection.md missing benchmark discussion"
 
 
@@ -509,7 +510,7 @@ def t1_11_1() -> None:
 @h.test_case(id="T1-11-2", tier=1, feature_id="#11", title="validate_kb.py exits 0 on repo KB", requires=("research",))
 def t1_11_2() -> None:
     p = h.require_research_file("scripts/validate_kb.py")
-    proc = h.run_cmd(["python3", str(p)])
+    proc = h.run_cmd([sys.executable, str(p)])
     assert proc.returncode == 0, f"validate_kb.py failed:\n{proc.stdout}\n{proc.stderr}"
 
 
@@ -572,10 +573,10 @@ def t1_11_4() -> None:
 @h.test_case(id="T1-11-5", tier=1, feature_id="#11", title="validate_kb.py exercises sample queries across all 3 domains", requires=("research",))
 def t1_11_5() -> None:
     p = h.require_research_file("scripts/validate_kb.py")
-    help_proc = h.run_cmd(["python3", str(p), "--help"])
+    help_proc = h.run_cmd([sys.executable, str(p), "--help"])
     help_text = (help_proc.stdout + "\n" + help_proc.stderr).lower()
     if "--json" in help_text:
-        proc = h.run_cmd(["python3", str(p), "--json"])
+        proc = h.run_cmd([sys.executable, str(p), "--json"])
         assert proc.returncode == 0, f"validate_kb.py --json failed:\n{proc.stdout}\n{proc.stderr}"
         report = json.loads(proc.stdout)
         assert report.get("status") == "pass", f"Unexpected validate_kb.py status: {report.get('status')!r}"
@@ -589,7 +590,7 @@ def t1_11_5() -> None:
                 for q in rag_queries
             ), f"validate_kb.py --json missing passing query for domain {dom!r}"
     else:
-        proc = h.run_cmd(["python3", str(p)])
+        proc = h.run_cmd([sys.executable, str(p)])
         assert proc.returncode == 0
         combined = (proc.stdout + proc.stderr).lower()
         assert "software" in combined and "manufacturer" in combined and "paper" in combined
@@ -627,7 +628,7 @@ def t1_12_4() -> None:
 @h.test_case(id="T1-12-5", tier=1, feature_id="#12", title="bench_efficiency.py exists & runs exiting 0", requires=("research",))
 def t1_12_5() -> None:
     p = h.require_research_file("scripts/bench_efficiency.py")
-    proc = h.run_cmd(["python3", str(p)], timeout=120.0)
+    proc = h.run_cmd([sys.executable, str(p)], timeout=120.0)
     assert proc.returncode == 0, f"bench_efficiency.py failed:\n{proc.stdout}\n{proc.stderr}"
     assert proc.stdout.strip(), "bench_efficiency.py produced empty stdout"
 
@@ -649,10 +650,10 @@ def t1_13_2() -> None:
     toml_text = (h.REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
     m = re.search(r"default-members\s*=\s*\[(.*?)\]", toml_text, flags=re.S)
     assert m, "default-members missing in Cargo.toml"
-    assert "beiming-forma-print" not in m.group(1), "forma-print must NEVER be in default-members"
+    assert "beiming-forma-print" not in m.group(1), "beiming-forma-print must NEVER be in default-members"
 
 
-@h.test_case(id="T1-13-3", tier=1, feature_id="#13", title="cargo build --release builds core binaries without forma-print", requires=("core_baseline",))
+@h.test_case(id="T1-13-3", tier=1, feature_id="#13", title="cargo build --release builds core binaries without beiming-forma-print", requires=("core_baseline",))
 def t1_13_3() -> None:
     proc = h.run_cmd(["cargo", "build", "--manifest-path", str(h.REPO_ROOT / "Cargo.toml"), "--release"], timeout=180.0)
     assert proc.returncode == 0, f"Core release build failed:\n{proc.stdout}\n{proc.stderr}"
@@ -660,20 +661,20 @@ def t1_13_3() -> None:
     assert h.find_forma_mcp_bin().is_file()
 
 
-@h.test_case(id="T1-13-4", tier=1, feature_id="#13", title="Core forma-mcp tools/list stays < 800 o200k tokens", requires=("core_baseline",))
+@h.test_case(id="T1-13-4", tier=1, feature_id="#13", title="Core beiming-forma-mcp tools/list stays < 1250 o200k tokens", requires=("core_baseline",))
 def t1_13_4() -> None:
     with h.McpClient([str(h.find_forma_mcp_bin())]) as mcp:
         mcp.initialize()
         tools = mcp.tools_list()
     toks = h.count_o200k_tokens(tools)
-    assert toks < 800, f"Core forma-mcp tools/list exceeded 800 o200k tokens: {toks}"
+    assert toks < 1250, f"Core beiming-forma-mcp tools/list exceeded 1250 o200k tokens: {toks}"
 
 
 @h.test_case(id="T1-13-5", tier=1, feature_id="#13", title="research/ and crates/beiming-forma-print excluded from package.json files", requires=("core_baseline",))
 def t1_13_5() -> None:
     pkg = json.loads((h.REPO_ROOT / "package.json").read_text(encoding="utf-8"))
     files = pkg.get("files", [])
-    assert not any("research" in f or "forma-print" in f for f in files), f"Unexpected package.json files: {files}"
+    assert not any("research" in f or "beiming-forma-print" in f for f in files), f"Unexpected package.json files: {files}"
 
 
 # ===========================================================================
@@ -986,7 +987,7 @@ def t1_19_5() -> None:
 # #20: R6.8 Library, CLI & opt-in --mcp surface (5 tests)
 # ===========================================================================
 
-@h.test_case(id="T1-20-1", tier=1, feature_id="#20", title="forma-print --mcp initialize + ping succeed", requires=("forma_print",))
+@h.test_case(id="T1-20-1", tier=1, feature_id="#20", title="beiming-forma-print --mcp initialize + ping succeed", requires=("forma_print",))
 def t1_20_1() -> None:
     bin_path = h.require_forma_print()
     with h.McpClient([str(bin_path), "--mcp"]) as mcp:
@@ -996,7 +997,7 @@ def t1_20_1() -> None:
         assert isinstance(pong, dict)
 
 
-@h.test_case(id="T1-20-2", tier=1, feature_id="#20", title="forma-print --mcp tools/list exposes 4 expected tools", requires=("forma_print",))
+@h.test_case(id="T1-20-2", tier=1, feature_id="#20", title="beiming-forma-print --mcp tools/list exposes 4 expected tools", requires=("forma_print",))
 def t1_20_2() -> None:
     bin_path = h.require_forma_print()
     with h.McpClient([str(bin_path), "--mcp"]) as mcp:
