@@ -1,6 +1,6 @@
 # Set up Forma for the person you work with
 
-You are a coding agent with a shell, and the person is in this chat. Forma is a pure-Rust (~1.7 MB native / ~0.8 MB WASM) headless 3D polyhedral modeling engine with strict watertightness verification, a minimal 4-tool MCP server (`< 800` tokens), and a zero-GPU studio preview renderer. Follow these steps in order, and run each **Check** before moving on.
+You are a coding agent with a shell, and the person is in this chat. Forma is a pure-Rust (~2.8 MB native / ~1.1 MB WASM) headless 3D polyhedral modeling engine with strict watertightness verification, a minimal 4-tool MCP server (`< 1250` tokens), and a zero-GPU studio preview renderer. Follow these steps in order, and run each **Check** before moving on.
 
 **Check you have all of it.** This file has six numbered steps, and its last line is `End of setup file.` If you see fewer steps or no such line, you were given a summary or a truncated copy. Do not start. Fetch the exact file with `curl -fsSL https://raw.githubusercontent.com/beiming/forma/main/docs/agent-setup.md` and read all of it.
 
