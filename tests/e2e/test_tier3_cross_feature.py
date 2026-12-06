@@ -629,15 +629,15 @@ def t3_12() -> None:
     cargo_toml = (h.REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
     dm_match = re.search(r"default-members\s*=\s*\[([^\]]*)\]", cargo_toml, re.DOTALL)
     assert dm_match is not None, "Cargo.toml missing default-members"
-    assert "forma-print" not in dm_match.group(1), f"forma-print must not be in default-members: {dm_match.group(1)!r}"
+    assert "beiming-forma-print" not in dm_match.group(1), f"forma-print must not be in default-members: {dm_match.group(1)!r}"
 
     t_proc = h.run_cmd(["cargo", "test", "--manifest-path", str(h.REPO_ROOT / "Cargo.toml"), "--release"], timeout=180.0)
     assert t_proc.returncode == 0
     b_proc = h.run_cmd(["cargo", "build", "--manifest-path", str(h.REPO_ROOT / "Cargo.toml"), "--release"], timeout=180.0)
     assert b_proc.returncode == 0
-    assert h.find_forma_bin().stat().st_size == h.BASELINE_SIZES["forma"]
-    assert h.find_forma_mcp_bin().stat().st_size == h.BASELINE_SIZES["forma-mcp"]
-    assert (h.REPO_ROOT / "wasm" / "forma.wasm").stat().st_size == h.BASELINE_SIZES["wasm"]
+    assert h.find_forma_bin().stat().st_size == h.BASELINE_SIZES["beiming-forma"]
+    assert h.find_forma_mcp_bin().stat().st_size == h.BASELINE_SIZES["beiming-forma-mcp"]
+    assert (h.REPO_ROOT / "wasm" / "beiming-forma.wasm").stat().st_size == h.BASELINE_SIZES["wasm"]
     with h.McpClient([str(h.find_forma_mcp_bin())]) as mcp:
         mcp.initialize()
         tools = mcp.tools_list()

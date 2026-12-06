@@ -58,9 +58,9 @@ Every iteration was gated by strict automated assertions on all 8 macro-modeling
    - `clearance(a, b)` (exact 3D surface minimum distance + intersection check) and `section(part, z)` (exact 2D cross-section loop count, area, perimeter, XY bounds).
 5. **Built-In Pure-Rust 3.9 ms Headless Software PNG Renderer (`render.rs`):**
    - Zero-GPU, zero-Blender, zero-crate scanline Z-buffer rasterizer with Pineda incremental edge stepping, backface culling, hemisphere+key+rim lighting, sharp feature-edge wireframe overlays, and LUT-CRC32 PNG encoding.
-   - Exposed via `forma render --out preview.png`, `forma eval --render preview.png`, and `forma-mcp` `export(path="preview.png")`.
-6. **Formal GBNF Constrained-Decoding Grammar (`grammar/forma_pipe.gbnf` & `forma spec --gbnf`):**
-   - Ready for `llama.cpp`, `vLLM`, and `XGrammar` for 0%-syntax-error constrained decoding, while keeping `forma-mcp` `tools/list` strictly `< 800` `o200k` tokens (**776 `o200k` tokens** verified)!
+   - Exposed via `beiming-forma render --out preview.png`, `beiming-forma eval --render preview.png`, and `beiming-forma-mcp` `export(path="preview.png")`.
+6. **Formal GBNF Constrained-Decoding Grammar (`grammar/beiming-forma_pipe.gbnf` & `beiming-forma spec --gbnf`):**
+   - Ready for `llama.cpp`, `vLLM`, and `XGrammar` for 0%-syntax-error constrained decoding, while keeping `beiming-forma-mcp` `tools/list` strictly `< 800` `o200k` tokens (**776 `o200k` tokens** verified)!
 7. **Reproducible Google Colab Notebook (`notebooks/forma_autoresearch_colab.ipynb`).**
 
 ---
@@ -72,7 +72,7 @@ Every iteration was gated by strict automated assertions on all 8 macro-modeling
 - **Median cold-start CLI + eval + `.glb` export latency:** **`14.66 ms`** (**89× faster** than stock Blender 5.3 `bpy`'s `1,306.8 ms`).
 - **`.blend` bridge:** PASS (stock Blender 5.3 manifold reload `NM=0`).
 - **MCP stdio JSON-RPC 2.0 E2E:** PASS, **`776 o200k` tokens `< 800`** (with PBR materials, spatial queries, `on`/`align`, and `.png` studio rendering included).
-- **Static binary footprint:** `forma` **1.1 MB**, `forma-mcp` **1.1 MB**.
+- **Static binary footprint:** `forma` **1.1 MB**, `beiming-forma-mcp` **1.1 MB**.
 - **Fuzz & Determinism (`cargo test --release`):** **11,000 fuzzed ops in 4.00 s (`0.364 ms/op`)**, `0 panics`, `0 NaNs`, `95.0%` unconstrained watertight, `100%` strict transactional watertight, `100%` byte-identical `.glb` replay.
 
 ### 3.2 Live 4-Model v0.2 Re-Test (`SUITE_6`, `low` reasoning, `bench/results/v2_retest.json`)
@@ -100,13 +100,13 @@ Every iteration was gated by strict automated assertions on all 8 macro-modeling
 2. **Renderer Compression & Studio Polish (`render.rs`):**
    - Replaced stored PNG blocks with pure-Rust **Sub-filtered RFC 1951 Fixed-Huffman LZ77/RLE Deflate** (`787 KB → 20.9 KB` on `flange_plate` — **37.5× smaller**, `68–74 KB` on detailed helical bolts & copper ducts!).
    - Added a **3×3 depth-discontinuity silhouette + screen-space cavity AO (`apply_ssao_and_silhouettes`)** post-pass so threads, bevels, and hollow cavities read crisply for VLMs and humans.
-3. **Universal CAD & Organic Primitives + `.3mf` + `forma-wasm`:**
+3. **Universal CAD & Organic Primitives + `.3mf` + `beiming-forma-wasm`:**
    - **`pipe(r_out, r_in, h, segs=32, axis=z)`** (exact genus=1 hollow cylinder, zero booleans).
    - **`loft([(z, [(x,y),...]), ...], segs=24)`** (arc-length resampled, twist-free 2D-to-2D multi-section loft).
    - **`thread(r_minor, r_major, pitch, turns, segs=28)`** (watertight ISO trapezoidal helical screw threads with entry/exit runout tapers — full hex-head titanium bolt built + unioned + `.3mf` + 74 KB SSAO PNG in `9.78 ms`!).
    - **Crease-aware Catmull-Clark `subsurf(levels, crease=true)`** (DeRose sharp crease/corner rules preserving exact bounding box on sharp solids) + **Euler genus (`g=...`)** in `MeshInvariants` & `observe()`.
    - **Pure-Rust `.3mf` export** (OPC ZIP + XML 3D Manufacturing Format, zero crates).
-   - **`crates/forma-wasm`** browser WebAssembly bindings (`eval_pipe_text`, `eval_pipe_png`).
+   - **`crates/beiming-forma-wasm`** browser WebAssembly bindings (`eval_pipe_text`, `eval_pipe_png`).
 4. **Autonomous Karpathy-Style Autoresearch Runner (`bench/autoresearch_runner.py`):**
    - Turnkey CLI runner proposing targeted Rust kernel patches via OpenRouter, benchmarking `perf_bench`, gating on `kernel_tests` + 11,000-op `fuzz_invariants`, auto-reverting regressions, and logging every experiment to `bench/results/autoresearch_log.jsonl`.
 5. **Prompt-Engineering Empirical Lesson (v0.3 4-Model Re-Test):**
@@ -126,8 +126,8 @@ Every iteration was gated by strict automated assertions on all 8 macro-modeling
    - Live 2-iteration run on `boolean.rs` with `anthropic/claude-opus-5.5`: **Iter 1 KEPT** (`39.19 → 37.41 ms`, adding a cheap per-triangle AABB guard in `point_inside` BVH leaves, verified across all 8 `kernel_tests` + 11,000-op fuzzer + `.glb` determinism); **Iter 2 auto-reverted** (`53.53 ms`). Logged in `bench/results/autoresearch_log.jsonl`.
 3. **Parametric CAD Interchange & Ops:**
    - Pure-Rust **ISO 10303-21 STEP AP214** manifold solid B-rep exporter (`export::write_step`, `.step`/`.stp`).
-   - Pure-Rust **1200×900 Vector Technical Blueprint SVG** exporter (`render::write_blueprint_svg`, `forma draw --out blueprint.svg` / `forma eval --draw blueprint.svg`) with automatic engineering dimension lines and ISO title block.
-   - Added **`sweep(profile_2d, path_3d)`**, **`text3d(text, size, depth)`**, **`pattern_linear(n, step)`**, and **`pattern_radial(n)`** in `Forma-Pipe` + `grammar/forma_pipe.gbnf`.
+   - Pure-Rust **1200×900 Vector Technical Blueprint SVG** exporter (`render::write_blueprint_svg`, `beiming-forma draw --out blueprint.svg` / `beiming-forma eval --draw blueprint.svg`) with automatic engineering dimension lines and ISO title block.
+   - Added **`sweep(profile_2d, path_3d)`**, **`text3d(text, size, depth)`**, **`pattern_linear(n, step)`**, and **`pattern_radial(n)`** in `Forma-Pipe` + `grammar/beiming-forma_pipe.gbnf`.
 4. **Broadcast Launch Video Asset Pack (`assets/launch/` & `docs/showcase.html`):**
    - Generated 6× 1024×1024 pure-Rust SSAO+Deflate studio PNGs (`43–169 KB`), 3× SVG technical blueprints, `.step`/`.3mf`/`.glb` files, 3× 1920×1080 dark-mode PRISMATLAS broadcast charts, and standalone `docs/showcase.html`.
 5. **Final Gate Verification (`gate_verify.py`):** **12/12 PASS** (`WT=True, NM=0, BL=True, SLICE=True`), **16.92 ms** median cold-start CLI+eval+export, `.blend` bridge PASS, MCP stdio E2E PASS at **`789 o200k` tokens `< 800`**.

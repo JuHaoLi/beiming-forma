@@ -636,20 +636,20 @@ def t1_12_5() -> None:
 # #13: R6.1 Workspace & zero-bloat isolation (5 tests)
 # ===========================================================================
 
-@h.test_case(id="T1-13-1", tier=1, feature_id="#13", title="crates/forma-print listed in Cargo.toml workspace.members", requires=("forma_print",))
+@h.test_case(id="T1-13-1", tier=1, feature_id="#13", title="crates/beiming-forma-print listed in Cargo.toml workspace.members", requires=("forma_print",))
 def t1_13_1() -> None:
     toml_text = (h.REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
     m = re.search(r"(?m)^members\s*=\s*\[(.*?)\]", toml_text, flags=re.S)
     assert m, "members missing in Cargo.toml"
-    assert '"crates/forma-print"' in m.group(1), "crates/forma-print missing from workspace.members"
+    assert '"crates/beiming-forma-print"' in m.group(1), "crates/beiming-forma-print missing from workspace.members"
 
 
-@h.test_case(id="T1-13-2", tier=1, feature_id="#13", title="crates/forma-print NOT in Cargo.toml default-members", requires=("core_baseline",))
+@h.test_case(id="T1-13-2", tier=1, feature_id="#13", title="crates/beiming-forma-print NOT in Cargo.toml default-members", requires=("core_baseline",))
 def t1_13_2() -> None:
     toml_text = (h.REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
     m = re.search(r"default-members\s*=\s*\[(.*?)\]", toml_text, flags=re.S)
     assert m, "default-members missing in Cargo.toml"
-    assert "forma-print" not in m.group(1), "forma-print must NEVER be in default-members"
+    assert "beiming-forma-print" not in m.group(1), "forma-print must NEVER be in default-members"
 
 
 @h.test_case(id="T1-13-3", tier=1, feature_id="#13", title="cargo build --release builds core binaries without forma-print", requires=("core_baseline",))
@@ -669,7 +669,7 @@ def t1_13_4() -> None:
     assert toks < 800, f"Core forma-mcp tools/list exceeded 800 o200k tokens: {toks}"
 
 
-@h.test_case(id="T1-13-5", tier=1, feature_id="#13", title="research/ and crates/forma-print excluded from package.json files", requires=("core_baseline",))
+@h.test_case(id="T1-13-5", tier=1, feature_id="#13", title="research/ and crates/beiming-forma-print excluded from package.json files", requires=("core_baseline",))
 def t1_13_5() -> None:
     pkg = json.loads((h.REPO_ROOT / "package.json").read_text(encoding="utf-8"))
     files = pkg.get("files", [])

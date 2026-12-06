@@ -59,4 +59,4 @@ The empirical data directly confirms the **compression–entropy (OOD) trade-off
   - **+12.5 pp** Pass@1 (`68.8% → 81.2%`) and **+12.5 pp** Pass@3 (`85.4% → 97.9%`)
   - **50.4× lower median engine latency** (`1,306.8 ms → 25.9 ms`)
 
-Accordingly, `forma-mcp` ships **`Forma-Pipe` exclusively** as its canonical interface (total MCP `tools/list` schema = **722 `o200k` tokens**, well below the 800-token cap).
+Accordingly, `beiming-forma-mcp` ships **`Forma-Pipe` exclusively** as its canonical interface (total MCP `tools/list` schema = **722 `o200k` tokens**, well below the 800-token cap).

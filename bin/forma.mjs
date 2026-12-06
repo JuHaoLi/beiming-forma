@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * forma-3d CLI — cross-platform pure-WASM headless 3D polyhedral modeling engine.
+ * beiming-forma-3d CLI — cross-platform pure-WASM headless 3D polyhedral modeling engine.
  * Supports: eval, render, draw, spec, mcp, version, --help
  */
 
@@ -16,15 +16,15 @@ const VERSION = JSON.parse(
 
 function printHelp() {
   process.stdout.write(
-    `forma ${VERSION} (WASM) — pure-Rust headless 3D polyhedral modeling engine for AI agents\n\n` +
+    `beiming-forma ${VERSION} (WASM) — pure-Rust headless 3D polyhedral modeling engine for AI agents\n\n` +
       `USAGE:\n` +
-      `  forma-3d eval [--scene] [--out FILE] [--render PNG] [--view VIEW] [--size 512] [--draw SVG] [--unit UNIT] [--strict|--no-strict] [--critique] [--raw-box] [--json] [--dialect pipe|compact] [file|-]\n` +
-      `  forma-3d lint [--unit UNIT] [--strict|--no-strict] [--raw-box] [--json] [--dialect pipe|compact] [file|-]\n` +
-      `  forma-3d render [--scene] [--size 512] [--view quad|front|back|right|left|top|iso] --out preview.png [file|-]\n` +
-      `  forma-3d draw [--scene] --out blueprint.svg [file|-]\n` +
-      `  forma-3d spec [--dialect pipe|compact] [--topic deform|curves|uv|remesh|scene] [--gbnf]\n` +
-      `  forma-3d mcp\n` +
-      `  forma-3d version | --version | -V\n\n` +
+      `  beiming-forma-3d eval [--scene] [--out FILE] [--render PNG] [--view VIEW] [--size 512] [--draw SVG] [--unit UNIT] [--strict|--no-strict] [--critique] [--raw-box] [--json] [--dialect pipe|compact] [file|-]\n` +
+      `  beiming-forma-3d lint [--unit UNIT] [--strict|--no-strict] [--raw-box] [--json] [--dialect pipe|compact] [file|-]\n` +
+      `  beiming-forma-3d render [--scene] [--size 512] [--view quad|front|back|right|left|top|iso] --out preview.png [file|-]\n` +
+      `  beiming-forma-3d draw [--scene] --out blueprint.svg [file|-]\n` +
+      `  beiming-forma-3d spec [--dialect pipe|compact] [--topic deform|curves|uv|remesh|scene] [--gbnf]\n` +
+      `  beiming-forma-3d mcp\n` +
+      `  beiming-forma-3d version | --version | -V\n\n` +
       `KEY OPTIONS:\n` +
       `  --scene               Export/render/draw ALL named parts together\n` +
       `                        (default without --scene exports ONLY the last-modified part)\n` +
@@ -38,8 +38,8 @@ function printHelp() {
       `  --critique            Run deterministic craftsmanship lint & assembly contact checks\n` +
       `  --json                Emit machine-readable JSON observation to stdout\n\n` +
       `EXAMPLES:\n` +
-      `  forma-3d eval --scene --out scene.glb --render preview.png scene.forma\n` +
-      `  forma-3d spec --topic deform   # also: curves, uv, remesh, scene\n\n` +
+      `  beiming-forma-3d eval --scene --out scene.glb --render preview.png scene.forma\n` +
+      `  beiming-forma-3d spec --topic deform   # also: curves, uv, remesh, scene\n\n` +
       `EXIT CODES:\n` +
       `  0  Success\n` +
       `  1  Script, I/O, or export error\n` +
@@ -77,7 +77,7 @@ async function main() {
 
   const cmd = args[0];
   if (cmd === "version" || cmd === "--version" || cmd === "-V") {
-    process.stdout.write(`forma ${VERSION}\n`);
+    process.stdout.write(`beiming-forma ${VERSION}\n`);
     return;
   }
 
@@ -101,11 +101,11 @@ async function main() {
       } else if (a === "--gbnf") {
         gbnf = true;
       } else if (a.startsWith("-")) {
-        usageErr(`unknown flag '${a}' for 'forma-3d spec'. Run 'forma-3d --help'.`);
+        usageErr(`unknown flag '${a}' for 'beiming-forma-3d spec'. Run 'beiming-forma-3d --help'.`);
       } else if (topic === null) {
         topic = a;
       } else {
-        usageErr(`unexpected argument '${a}' for 'forma-3d spec'. Run 'forma-3d --help'.`);
+        usageErr(`unexpected argument '${a}' for 'beiming-forma-3d spec'. Run 'beiming-forma-3d --help'.`);
       }
     }
     try {
@@ -118,7 +118,7 @@ async function main() {
   }
 
   if (cmd !== "eval" && cmd !== "lint" && cmd !== "render" && cmd !== "draw") {
-    usageErr(`unknown subcommand '${cmd}'. Run 'forma-3d --help'.`);
+    usageErr(`unknown subcommand '${cmd}'. Run 'beiming-forma-3d --help'.`);
   }
 
   const isLintCmd = cmd === "lint";
@@ -173,7 +173,7 @@ async function main() {
     } else if (a === "--scene") {
       exportScene = true;
     } else if (a.startsWith("-") && a !== "-") {
-      usageErr(`unknown flag '${a}'. Run 'forma-3d --help'.`);
+      usageErr(`unknown flag '${a}'. Run 'beiming-forma-3d --help'.`);
     } else if (inFile !== null) {
       usageErr(`unexpected extra input file '${a}' (only one script file is accepted)`);
     } else {
@@ -182,10 +182,10 @@ async function main() {
   }
 
   if (cmd === "render" && !renderPath) {
-    usageErr("'forma-3d render' requires '--out preview.png'");
+    usageErr("'beiming-forma-3d render' requires '--out preview.png'");
   }
   if (cmd === "draw" && !drawPath) {
-    usageErr("'forma-3d draw' requires '--out blueprint.svg'");
+    usageErr("'beiming-forma-3d draw' requires '--out blueprint.svg'");
   }
 
   const src = !inFile || inFile === "-" ? await readStdin() : await readFile(inFile, "utf-8");

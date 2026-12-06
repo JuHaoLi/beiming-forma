@@ -1,6 +1,6 @@
 # Language, units, and formats reference
 
-Authoritative specification for Forma's two modeling dialects, semantic selectors, progressive topic extensions, unit system, and import/export formats (`v0.4.5`). For the exact live compiled prompt text, run `forma spec` or `npx forma-3d spec`.
+Authoritative specification for Forma's two modeling dialects, semantic selectors, progressive topic extensions, unit system, and import/export formats (`v0.4.5`). For the exact live compiled prompt text, run `beiming-forma spec` or `npx beiming-forma-3d spec`.
 
 ## Coordinate system and evaluation rules
 
@@ -14,7 +14,7 @@ Authoritative specification for Forma's two modeling dialects, semantic selector
 
 | Dialect | CLI `--dialect` values | Structure | Formal grammar |
 | --- | --- | --- | --- |
-| `Forma-Pipe` (default) | `pipe`, `forma-pipe`, `a`, `default` | Expression pipeline: `name = prim \| op \| op` with multi-line `\|`, macros (`def name(p1, p2=default) = expr`), list comprehensions (`[expr for i in range(n)]`, 1/2/3-arg `range`), arithmetic (`+ - * / sqrt sin cos tan asin acos atan atan2 abs deg rad pi`), keyword arguments, and coordinate lists `at=[(x,y,z), ...]`. | `grammar/forma_pipe.gbnf` (`spec --gbnf`) |
+| `Forma-Pipe` (default) | `pipe`, `forma-pipe`, `a`, `default` | Expression pipeline: `name = prim \| op \| op` with multi-line `\|`, macros (`def name(p1, p2=default) = expr`), list comprehensions (`[expr for i in range(n)]`, 1/2/3-arg `range`), arithmetic (`+ - * / sqrt sin cos tan asin acos atan atan2 abs deg rad pi`), keyword arguments, and coordinate lists `at=[(x,y,z), ...]`. | `grammar/beiming-forma_pipe.gbnf` (`spec --gbnf`) |
 | `Forma-DSL` (compact) | `compact`, `dsl`, `forma-dsl`, `b` | Line-oriented imperative statements (`new`, `add`, `sub`, `int`, `bev`, `shl`, `ext`, `ins`, `subdiv`, `mov`, `rot`, `scl`, `z0`, `mir`, `del`, `ckpt`, `rb`, `undo`, `units`). | Built-in EBNF (`spec --dialect compact`) |
 
 ## Core `Forma-Pipe` primitives
@@ -57,7 +57,7 @@ Authoritative specification for Forma's two modeling dialects, semantic selector
 
 ## Progressive `spec_topic` domains
 
-Query via `forma spec --topic <name>`, `npx forma-3d spec --topic <name>`, `GET /spec?topic=<name>`, `getSpecTopic(name)`, or MCP `inspect({ topic })`.
+Query via `beiming-forma spec --topic <name>`, `npx beiming-forma-3d spec --topic <name>`, `GET /spec?topic=<name>`, `getSpecTopic(name)`, or MCP `inspect({ topic })`.
 
 | Topic | Aliases | Exposed operators / behavior |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ Query via `forma spec --topic <name>`, `npx forma-3d spec --topic <name>`, `GET 
 | `volume`, `surface_area` | `vol=...` | Positive volume; compactness `volume / surface_area^1.5 >= 1e-9` (`MIN_COMPACTNESS`). |
 | `verts`, `faces`, `genus` | `V=`, `F=`, `g=` | Reported for every named part along with `bbox`, `size`, and `tags`. |
 
-## Unit conversion table (`crates/forma-core/src/units.rs`)
+## Unit conversion table (`crates/beiming-forma-core/src/units.rs`)
 
 | Symbol | Accepted aliases (case-insensitive) | Meters per unit | 3MF `model/@unit` |
 | --- | --- | --- | --- |

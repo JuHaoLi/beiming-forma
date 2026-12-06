@@ -1,13 +1,13 @@
 # MCP, JS/TS/Edge, and HTTP API reference
 
-Exact interface contracts verified against `beiming/forma` `v0.4.5` (`crates/forma-mcp/src/main.rs`, `bin/forma-mcp.mjs`, `lib/edge.mjs`, `lib/workerd.mjs`, `lib/index.mjs`, `lib/index.d.ts`, and `crates/forma-server/src/main.rs`).
+Exact interface contracts verified against `beiming/beiming-forma` `v0.4.5` (`crates/beiming-forma-mcp/src/main.rs`, `bin/beiming-forma-mcp.mjs`, `lib/edge.mjs`, `lib/workerd.mjs`, `lib/index.mjs`, `lib/index.d.ts`, and `crates/beiming-forma-server/src/main.rs`).
 
 ## MCP stdio JSON-RPC 2.0 API
 
-- **Executables**: native `forma-mcp` (`crates/forma-mcp`) or npm WASM `forma-3d-mcp` / `forma-3d mcp` (`bin/forma-mcp.mjs`).
+- **Executables**: native `beiming-forma-mcp` (`crates/beiming-forma-mcp`) or npm WASM `beiming-forma-3d-mcp` / `beiming-forma-3d mcp` (`bin/beiming-forma-mcp.mjs`).
 - **Transport**: newline-delimited JSON-RPC 2.0 over stdin/stdout.
 - **Protocol version**: `"2024-11-05"`.
-- **Server identity**: `{ "name": "forma-mcp", "version": "0.4.5" }`.
+- **Server identity**: `{ "name": "beiming-forma-mcp", "version": "0.4.5" }`.
 - **Supported methods**: `initialize`, `ping`, `tools/list`, `tools/call`.
 - **Token footprint**: `721` `o200k` tokens across all 4 tool definitions (hard contributor ceiling `< 800`).
 
@@ -20,7 +20,7 @@ Exact interface contracts verified against `beiming/forma` `v0.4.5` (`crates/for
 | `tx` | `{ action: "checkpoint" \| "rollback" \| "undo" \| "reset", tag?: string }` | `tag` defaults to `"default"`. Mutates or restores O(1) `Arc<PolyMesh>` scene snapshots (including scalar variables and `Scene.unit`). |
 | `export` | `{ path: string, part?: string, scene?: boolean, size?: integer }` | Writes `.glb`, `.step`, `.3mf`, `.stl`, `.obj`, `.svg`, `.blend` (via local Blender bridge), or `.png` (`size` defaults to `512`). When `scene: true`, exports or renders all named parts together (`.glb`, `.blend`, `.png`, or `.svg`). |
 
-## JavaScript / TypeScript / Edge WASM API (`forma-3d`)
+## JavaScript / TypeScript / Edge WASM API (`beiming-forma-3d`)
 
 Zero runtime dependencies and zero top-level `node:*` imports.
 
@@ -28,10 +28,10 @@ Zero runtime dependencies and zero top-level `node:*` imports.
 
 | Import / Condition | Target | Behavior |
 | --- | --- | --- |
-| `"forma-3d"` (`workerd`) | `lib/workerd.mjs` | Zero-boilerplate Cloudflare Workers entry; statically imports `../wasm/forma.wasm`. |
-| `"forma-3d"` (`edge-light`, `fastly`, `browser`) or `"forma-3d/edge"` | `lib/edge.mjs` | Pure Web-standard loader (zero `node:*` references); accepts `WebAssembly.Module`, `Response`, `Uint8Array`, or URL. |
-| `"forma-3d"` (`node`, `default`) | `lib/index.mjs` | Universal entry with lazy local-file loader for Node.js (`>=18`), Bun, and Deno. |
-| `"forma-3d/forma.wasm"` / `"forma-3d/wasm"` | `wasm/forma.wasm` | Prebuilt `wasm32-unknown-unknown` module (`lib/wasm.d.ts` typed as `WebAssembly.Module`). |
+| `"beiming-forma-3d"` (`workerd`) | `lib/workerd.mjs` | Zero-boilerplate Cloudflare Workers entry; statically imports `../wasm/beiming-forma.wasm`. |
+| `"beiming-forma-3d"` (`edge-light`, `fastly`, `browser`) or `"beiming-forma-3d/edge"` | `lib/edge.mjs` | Pure Web-standard loader (zero `node:*` references); accepts `WebAssembly.Module`, `Response`, `Uint8Array`, or URL. |
+| `"beiming-forma-3d"` (`node`, `default`) | `lib/index.mjs` | Universal entry with lazy local-file loader for Node.js (`>=18`), Bun, and Deno. |
+| `"beiming-forma-3d/beiming-forma.wasm"` / `"beiming-forma-3d/wasm"` | `wasm/beiming-forma.wasm` | Prebuilt `wasm32-unknown-unknown` module (`lib/wasm.d.ts` typed as `WebAssembly.Module`). |
 
 ### Top-level functions
 
@@ -72,9 +72,9 @@ Zero runtime dependencies and zero top-level `node:*` imports.
 - `session.free(): void`: releases the WASM-allocated session handle.
 - **Trap recovery:** If any WASM call throws `WebAssembly.RuntimeError` (e.g. out-of-memory), `FormaEngine` automatically evicts itself from internal caches so subsequent calls instantiate a clean `WebAssembly.Instance`.
 
-## `forma-server` HTTP/1.1 API (opt-in crate)
+## `beiming-forma-server` HTTP/1.1 API (opt-in crate)
 
-Binary built with `cargo build --profile static-release -p forma-server` (excluded from `default-members`).
+Binary built with `cargo build --profile static-release -p beiming-forma-server` (excluded from `default-members`).
 
 ### Configuration
 
@@ -102,7 +102,7 @@ Binary built with `cargo build --profile static-release -p forma-server` (exclud
 
 ### Hardcoded limits and error status codes
 
-| Limit / guard | Value in `crates/forma-server/src/main.rs` | HTTP status on violation |
+| Limit / guard | Value in `crates/beiming-forma-server/src/main.rs` | HTTP status on violation |
 | --- | --- | --- |
 | Host filesystem access | `scene.allow_fs_import = false` (assets via base64 only) | `422 Unprocessable Entity` |
 | Max statements per request | `scene.max_statements = 1_024` | `422 Unprocessable Entity` |

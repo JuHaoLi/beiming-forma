@@ -117,7 +117,7 @@ def run_dry_run_checks(all_tests: list[h.TestCase]) -> dict[str, Any]:
     try:
         toml_text = (h.REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
         m = re.search(r"default-members\s*=\s*\[(.*?)\]", toml_text, flags=re.S)
-        assert m and "forma-print" not in m.group(1), "forma-print in Cargo.toml default-members"
+        assert m and "beiming-forma-print" not in m.group(1), "forma-print in Cargo.toml default-members"
         pkg = json.loads((h.REPO_ROOT / "package.json").read_text(encoding="utf-8"))
         files = pkg.get("files", [])
         assert not any("research" in f or "forma-print" in f for f in files), f"package.json leak: {files}"

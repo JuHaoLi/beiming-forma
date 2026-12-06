@@ -27,8 +27,8 @@ RESEARCH_DIR = REPO_ROOT / "research"
 CRATES_DIR = REPO_ROOT / "crates"
 
 BASELINE_SIZES = {
-    "forma": 1818160,
-    "forma-mcp": 1775040,
+    "beiming-forma": 1818160,
+    "beiming-forma-mcp": 1775040,
     "wasm": 786102,
 }
 
@@ -180,8 +180,8 @@ def run_cmd(
 def find_forma_bin() -> pathlib.Path:
     for candidate in (
         os.environ.get("FORMA_BIN"),
-        str(REPO_ROOT / "target" / "release" / "forma"),
-        str(REPO_ROOT / "target" / "debug" / "forma"),
+        str(REPO_ROOT / "target" / "release" / "beiming-forma"),
+        str(REPO_ROOT / "target" / "debug" / "beiming-forma"),
     ):
         if candidate and pathlib.Path(candidate).is_file():
             return pathlib.Path(candidate)
@@ -191,8 +191,8 @@ def find_forma_bin() -> pathlib.Path:
 def find_forma_mcp_bin() -> pathlib.Path:
     for candidate in (
         os.environ.get("FORMA_MCP_BIN"),
-        str(REPO_ROOT / "target" / "release" / "forma-mcp"),
-        str(REPO_ROOT / "target" / "debug" / "forma-mcp"),
+        str(REPO_ROOT / "target" / "release" / "beiming-forma-mcp"),
+        str(REPO_ROOT / "target" / "debug" / "beiming-forma-mcp"),
     ):
         if candidate and pathlib.Path(candidate).is_file():
             return pathlib.Path(candidate)
@@ -211,12 +211,12 @@ def find_forma_print_bin() -> pathlib.Path:
     if _FORMA_PRINT_BUILT is not None and _FORMA_PRINT_BUILT.is_file():
         return _FORMA_PRINT_BUILT
 
-    release_bin = REPO_ROOT / "target" / "release" / "forma-print"
+    release_bin = REPO_ROOT / "target" / "release" / "beiming-forma-print"
     if release_bin.is_file():
         _FORMA_PRINT_BUILT = release_bin
         return release_bin
 
-    crate_toml = CRATES_DIR / "forma-print" / "Cargo.toml"
+    crate_toml = CRATES_DIR / "beiming-forma-print" / "Cargo.toml"
     if crate_toml.is_file():
         proc = run_cmd(
             [
@@ -226,19 +226,19 @@ def find_forma_print_bin() -> pathlib.Path:
                 str(REPO_ROOT / "Cargo.toml"),
                 "--release",
                 "-p",
-                "forma-print",
+                "beiming-forma-print",
             ],
             timeout=300.0,
         )
         if proc.returncode != 0:
             raise AssertionError(
-                f"Failed to build crates/forma-print:\n{proc.stdout}\n{proc.stderr}"
+                f"Failed to build crates/beiming-forma-print:\n{proc.stdout}\n{proc.stderr}"
             )
         if release_bin.is_file():
             _FORMA_PRINT_BUILT = release_bin
             return release_bin
 
-    debug_bin = REPO_ROOT / "target" / "debug" / "forma-print"
+    debug_bin = REPO_ROOT / "target" / "debug" / "beiming-forma-print"
     if debug_bin.is_file():
         _FORMA_PRINT_BUILT = debug_bin
         return debug_bin

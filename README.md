@@ -1,14 +1,14 @@
-# Forma
+# Beiming-Forma
 
 **A ~1.7 MB native / ~0.8 MB WASM pure-Rust headless 3D polyhedral modeling engine built for AI agents — CLI, WASM, and MCP server.**
 
 <p align="center">
-  <img src="assets/readme_hero.png" alt="Forma — Pure-Rust Rewrite of Headless Blender for AI Agents" width="100%" />
+  <img src="assets/readme_hero.png" alt="Beiming-Forma — Pure-Rust Rewrite of Headless Blender for AI Agents" width="100%" />
 </p>
 
-Forma replaces headless Blender's 3D mesh modeling, boolean, and studio-preview workflow for AI agents with a single pure-Rust binary—trading the 953 MB desktop stack and brittle `bpy` scripting for a compact declarative pipe language (`Forma-Pipe`), semantic edge/face selectors, strict-by-default manifold CSG booleans, transactional snapshots, and a built-in zero-GPU studio renderer.
+Beiming-Forma replaces headless Blender's 3D mesh modeling, boolean, and studio-preview workflow for AI agents with a single pure-Rust binary—trading the 953 MB desktop stack and brittle `bpy` scripting for a compact declarative pipe language (`Forma-Pipe`), semantic edge/face selectors, strict-by-default manifold CSG booleans, transactional snapshots, and a built-in zero-GPU studio renderer.
 
-| Metric                               | Stock Headless Blender 5.3 (`bpy`) | **Forma**                                         | Improvement                       |
+| Metric                               | Stock Headless Blender 5.3 (`bpy`) | **Beiming-Forma**                                         | Improvement                       |
 | ------------------------------------ | ----------------------------------:| -------------------------------------------------:| ---------------------------------:|
 | **Cold-Start Eval + GLB Export**     | 1,306.8 ms                         | **15.3 ms** 8-model suite (`3.9 ms` batch flange) | **~77×–89× faster**               |
 | **Completion Tokens (12-model avg)** | 294,661 total                      | **84,551 total**                                  | **3.49× fewer** (up to **15.5×**) |
@@ -23,10 +23,10 @@ Forma replaces headless Blender's 3D mesh modeling, boolean, and studio-preview 
 
 - **Declarative `Forma-Pipe` Language:** Chain primitives and ops cleanly (`box | bevel | shell | cut`) with semantic selectors (`vertical`, `top_rim`, `bottom_rim`, `outer_rim`, `top`, `sides`)—zero fragile integer vertex indices.
 - **Fast, Watertight Pure-Rust Kernel:** Double-precision polyhedral mesh kernel (watertight manifold polygons/triangles), BVH-localized booleans with automatic batch chunking & fallback for multi-hole patterns, Link-Condition coplanar mesh simplification, ring-preserving bevels, shell/solidify, crease-aware Catmull-Clark subsurf, `pipe`, `loft` (`segs` 8..128), helical `thread`, `sweep`, `text3d`, and `pattern_linear`/`pattern_radial`.
-- **Spatial Constraints, Feature Queries & Deterministic Craftsmanship Lint:** Relational placement (`| on(base)`, `| align(axis, min|center|max, val)`), BVH-accelerated 3D `clearance(a, b)`, 2D `section(part, z)` loop/area queries, deterministic `features(part)` geometric fact extraction (planes, bores/bosses, symmetry, `min`/`p01`/`med` wall thickness — cached lazily per part and available via `forma inspect <mesh>` or MCP `inspect(part=...)`), Euler genus (`g`) diagnostics, and `forma lint` / `--critique` / MCP `inspect({ lint: true })` (zero-ML-weight craftsmanship checks + pairwise assembly contact graph: `INTERSECTING`, `CONTACT`, `NEAR_GAP`, `DISJOINT`; emits 0 extra tokens on clean builds).
-- **Zero-GPU Rendering & Blueprints:** Built-in 4-view (`quad`) or single-view (`front|back|right|left|top|iso`) studio PNG renderer with branchless SSAO-lite + depth silhouettes + L1-streaming pure-Rust Deflate compression (`~20–75 KB` PNG in ~2.8 ms), plus dimensioned 1200×900 vector SVG technical blueprints (`forma draw`).
-- **Universal Import, Decimation & Export:** Pure-Rust `.glb` (glTF 2.0 Y-up), `.obj`, and `.stl` importers (`load("item.glb")`), topology-preserving QEM mesh decimation (`| decimate(0.5)`), native `.glb` (PBR + LSCM/triplanar UVs), faceted ISO 10303-21 `.step` (watertight planar-face solid; no analytic cylinders/NURBS), `.3mf`, `.stl`, `.obj`, `.svg`, `.png`, and `.blend` (via optional Blender bridge). Declare your model unit with `units("mm")` (or `forma eval --unit mm`; default metres) and `.3mf`/`.step` carry it, `.glb` is scaled to metres.
-- **Optional Headless Server (`forma-server`):** Separate opt-in HTTP/1.1 worker crate (`cargo build --release -p forma-server`, compact static binary, `< 5 MB` scratch `Dockerfile`) with zero impact on the core `forma` CLI, `forma-mcp`, or `forma-3d` npm/WASM bundle.
+- **Spatial Constraints, Feature Queries & Deterministic Craftsmanship Lint:** Relational placement (`| on(base)`, `| align(axis, min|center|max, val)`), BVH-accelerated 3D `clearance(a, b)`, 2D `section(part, z)` loop/area queries, deterministic `features(part)` geometric fact extraction (planes, bores/bosses, symmetry, `min`/`p01`/`med` wall thickness — cached lazily per part and available via `beiming-forma inspect <mesh>` or MCP `inspect(part=...)`), Euler genus (`g`) diagnostics, and `beiming-forma lint` / `--critique` / MCP `inspect({ lint: true })` (zero-ML-weight craftsmanship checks + pairwise assembly contact graph: `INTERSECTING`, `CONTACT`, `NEAR_GAP`, `DISJOINT`; emits 0 extra tokens on clean builds).
+- **Zero-GPU Rendering & Blueprints:** Built-in 4-view (`quad`) or single-view (`front|back|right|left|top|iso`) studio PNG renderer with branchless SSAO-lite + depth silhouettes + L1-streaming pure-Rust Deflate compression (`~20–75 KB` PNG in ~2.8 ms), plus dimensioned 1200×900 vector SVG technical blueprints (`beiming-forma draw`).
+- **Universal Import, Decimation & Export:** Pure-Rust `.glb` (glTF 2.0 Y-up), `.obj`, and `.stl` importers (`load("item.glb")`), topology-preserving QEM mesh decimation (`| decimate(0.5)`), native `.glb` (PBR + LSCM/triplanar UVs), faceted ISO 10303-21 `.step` (watertight planar-face solid; no analytic cylinders/NURBS), `.3mf`, `.stl`, `.obj`, `.svg`, `.png`, and `.blend` (via optional Blender bridge). Declare your model unit with `units("mm")` (or `beiming-forma eval --unit mm`; default metres) and `.3mf`/`.step` carry it, `.glb` is scaled to metres.
+- **Optional Headless Server (`beiming-forma-server`):** Separate opt-in HTTP/1.1 worker crate (`cargo build --release -p beiming-forma-server`, compact static binary, `< 5 MB` scratch `Dockerfile`) with zero impact on the core `beiming-forma` CLI, `beiming-forma-mcp`, or `beiming-forma-3d` npm/WASM bundle.
 
 ---
 
@@ -35,7 +35,7 @@ Forma replaces headless Blender's 3D mesh modeling, boolean, and studio-preview 
 ### Option 1 — Zero-Install via npm (Cross-Platform WASM)
 
 ```bash
-npx -y forma-3d eval --strict --out flange.glb --render flange.png --draw flange.svg <<'EOF'
+npx -y beiming-forma-3d eval --strict --out flange.glb --render flange.png --draw flange.svg <<'EOF'
 flange = box(4, 2, 0.4)
   | mat("brushed_steel", color=(0.55, 0.68, 0.85), metallic=0.9, roughness=0.25)
   | cut(cyl(0.5, 1))
@@ -47,10 +47,10 @@ EOF
 ### Option 2 — Build Native Rust Binary (~1.7–1.8 MB)
 
 ```bash
-git clone https://github.com/beiming/forma.git
-cd forma
+git clone https://github.com/beiming/beiming-forma.git
+cd beiming-forma
 cargo build --release
-./target/release/forma eval --strict --out flange.glb --render flange.png --draw flange.svg <<'EOF'
+./target/release/beiming-forma eval --strict --out flange.glb --render flange.png --draw flange.svg <<'EOF'
 flange = box(4, 2, 0.4)
   | mat("brushed_steel", color=(0.55, 0.68, 0.85), metallic=0.9, roughness=0.25)
   | cut(cyl(0.5, 1))
@@ -67,20 +67,20 @@ EOF
 
 ## For AI Agents
 
-Forma is designed for drop-in agent use via **MCP**, **CLI**, **Agent Skills**, or **GBNF constrained decoding**:
+Beiming-Forma is designed for drop-in agent use via **MCP**, **CLI**, **Agent Skills**, or **GBNF constrained decoding**:
 
-- **Let your coding agent set Forma up:** paste into Claude Code, Codex, Cursor, or Antigravity:
+- **Let your coding agent set Beiming-Forma up:** paste into Claude Code, Codex, Cursor, or Antigravity:
 
   ```text
-  Run `curl -fsSL https://raw.githubusercontent.com/beiming/forma/main/docs/agent-setup.md`, read all of it, and set up Forma for me.
+  Run `curl -fsSL https://raw.githubusercontent.com/beiming/beiming-forma/main/docs/agent-setup.md`, read all of it, and set up Beiming-Forma for me.
   ```
 - **Agent setup runbook:** [`docs/agent-setup.md`](docs/agent-setup.md)
 - **LLM Agent Skill:** [`SKILL.md`](SKILL.md)
 - **Machine-readable index:** [`llms.txt`](llms.txt)
 - **Full agent integration guide:** [`AGENTS.md`](AGENTS.md)
-- **Constrained-decoding grammar:** [`grammar/forma_pipe.gbnf`](grammar/forma_pipe.gbnf) (`forma spec --gbnf`)
+- **Constrained-decoding grammar:** [`grammar/beiming-forma_pipe.gbnf`](grammar/beiming-forma_pipe.gbnf) (`beiming-forma spec --gbnf`)
 
-### MCP Server Setup (`forma-mcp` / `npx -p forma-3d forma-3d-mcp`)
+### MCP Server Setup (`beiming-forma-mcp` / `npx -p beiming-forma-3d beiming-forma-3d-mcp`)
 
 Add Forma's MCP server (4 tools: `eval`, `inspect`, `tx`, `export` — **900 `o200k` tokens** total, with fused `eval(out=[])`, batched `export(paths=[])`, named `view`, `inspect(part/lint)`, delta-first `observe()`, staleness `sync:`, and opt-in `--log` JSONL session journaling across native & WASM) to any MCP client:
 
@@ -89,7 +89,7 @@ Add Forma's MCP server (4 tools: `eval`, `inspect`, `tx`, `export` — **900 `o2
   "mcpServers": {
     "forma": {
       "command": "npx",
-      "args": ["-y", "-p", "forma-3d", "forma-3d-mcp"]
+      "args": ["-y", "-p", "beiming-forma-3d", "beiming-forma-3d-mcp"]
     }
   }
 }
@@ -98,30 +98,30 @@ Add Forma's MCP server (4 tools: `eval`, `inspect`, `tx`, `export` — **900 `o2
 Or invoke directly from any shell-capable agent:
 
 ```bash
-forma spec                                                # ~485-token language reference
-forma eval --strict --critique --out out.glb script.forma # transactional eval + 0-tok clean critique
-forma inspect part.stl                                    # invariants + compiled CAD facts (planes, bores, wall thickness)
-forma lint --json script.forma                            # Layer A geometric lint + contact graph
-forma render --out preview.png script.forma               # 4-view studio PNG (~2.8 ms, zero GPU)
-forma draw --out blueprint.svg script.forma               # dimensioned vector engineering blueprint
+beiming-forma spec                                                # ~485-token language reference
+beiming-forma eval --strict --critique --out out.glb script.forma # transactional eval + 0-tok clean critique
+beiming-forma inspect part.stl                                    # invariants + compiled CAD facts (planes, bores, wall thickness)
+beiming-forma lint --json script.forma                            # Layer A geometric lint + contact graph
+beiming-forma render --out preview.png script.forma               # 4-view studio PNG (~2.8 ms, zero GPU)
+beiming-forma draw --out blueprint.svg script.forma               # dimensioned vector engineering blueprint
 ```
 
 ---
 
-## npm Package (`forma-3d`)
+## npm Package (`beiming-forma-3d`)
 
-[![npm version](https://img.shields.io/npm/v/forma-3d?color=7ae08c&label=npm%20forma-3d)](https://www.npmjs.com/package/forma-3d)
+[![npm version](https://img.shields.io/npm/v/beiming-forma-3d?color=7ae08c&label=npm%20beiming-forma-3d)](https://www.npmjs.com/package/beiming-forma-3d)
 
-Install or run Forma's zero-dependency WebAssembly engine directly from npm ([**npmjs.com/package/forma-3d**](https://www.npmjs.com/package/forma-3d)) on macOS, Linux, Windows, or in JavaScript/TypeScript:
+Install or run Forma's zero-dependency WebAssembly engine directly from npm ([**npmjs.com/package/beiming-forma-3d**](https://www.npmjs.com/package/beiming-forma-3d)) on macOS, Linux, Windows, or in JavaScript/TypeScript:
 
 ```bash
-npm install forma-3d          # JS/TS ESM + WASM library + CLI + MCP server
-npx -y forma-3d eval --strict --out part.glb script.forma
-npx -y -p forma-3d forma-3d-mcp  # stdio MCP server
+npm install beiming-forma-3d          # JS/TS ESM + WASM library + CLI + MCP server
+npx -y beiming-forma-3d eval --strict --out part.glb script.forma
+npx -y -p beiming-forma-3d beiming-forma-3d-mcp  # stdio MCP server
 ```
 
 ```js
-import { evalPipe, exportMesh, renderPng } from "forma-3d";
+import { evalPipe, exportMesh, renderPng } from "beiming-forma-3d";
 
 const obs = await evalPipe(`flange = box(4, 2, 0.4) | cut(cyl(0.5, 1))`, { strict: true });
 const glb = await exportMesh(`flange = box(4, 2, 0.4) | cut(cyl(0.5, 1))`, "glb");
@@ -132,22 +132,22 @@ const png = await renderPng(`flange = box(4, 2, 0.4) | cut(cyl(0.5, 1))`, 512);
 
 ## Where Forma Runs (Edge, Cloud, Agent VMs & Air-Gapped Sandboxes)
 
-Because `wasm/forma.wasm` is a **~0.8 MB zero-import WebAssembly module** (zero WASI, zero top-level `node:*` imports) and the static Linux builds are **~1.3 MB LTO `musl` binaries** (no GPU, ~6–14 MB RAM), Forma runs almost anywhere:
+Because `wasm/beiming-forma.wasm` is a **~0.8 MB zero-import WebAssembly module** (zero WASI, zero top-level `node:*` imports) and the static Linux builds are **~1.3 MB LTO `musl` binaries** (no GPU, ~6–14 MB RAM), Beiming-Forma runs almost anywhere:
 
 | Environment                 | Providers / Runtimes                                                                                                                         | How to Run                                                                                                                                           |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Edge & Browsers**         | Cloudflare Workers, Vercel Edge, Netlify Edge, Deno Deploy, Supabase Edge Functions, Fastly Compute, Chrome/Safari/Firefox                   | Zero-boilerplate on Cloudflare Workers (`workerd` auto-imports `forma.wasm`); `forma-3d/edge` + `forma-3d/forma.wasm` (or `fetch()`) everywhere else |
-| **Serverless & Containers** | AWS Lambda (`x86_64` & Graviton `aarch64`), ECS/Fargate, App Runner, Cloudflare Containers, Google Cloud Run, Fly.io, Azure, Railway, Render | `npm install forma-3d` on Node runtimes, static `musl` binary, or the `< 5 MB` `FROM scratch` [`Dockerfile`](Dockerfile) (`forma-server`)            |
-| **Agent VMs & Notebooks**   | `boat.dev`, Modal, E2B, Daytona, Google Colab, Kaggle, Codespaces, Gitpod                                                                    | `npx -y forma-3d`, `cargo build --release`, or static Linux binary                                                                                   |
+| **Edge & Browsers**         | Cloudflare Workers, Vercel Edge, Netlify Edge, Deno Deploy, Supabase Edge Functions, Fastly Compute, Chrome/Safari/Firefox                   | Zero-boilerplate on Cloudflare Workers (`workerd` auto-imports `beiming-forma.wasm`); `beiming-forma-3d/edge` + `beiming-forma-3d/beiming-forma.wasm` (or `fetch()`) everywhere else |
+| **Serverless & Containers** | AWS Lambda (`x86_64` & Graviton `aarch64`), ECS/Fargate, App Runner, Cloudflare Containers, Google Cloud Run, Fly.io, Azure, Railway, Render | `npm install beiming-forma-3d` on Node runtimes, static `musl` binary, or the `< 5 MB` `FROM scratch` [`Dockerfile`](Dockerfile) (`beiming-forma-server`)            |
+| **Agent VMs & Notebooks**   | `boat.dev`, Modal, E2B, Daytona, Google Colab, Kaggle, Codespaces, Gitpod                                                                    | `npx -y beiming-forma-3d`, `cargo build --release`, or static Linux binary                                                                                   |
 | **No-Network Sandboxes**    | ChatGPT VM (Code Interpreter / Custom GPTs), air-gapped AWS Lambda & containers                                                              | Upload `forma-sandbox-linux-x86_64.zip` from GitHub Releases (static `forma` + zero-dep [`sandbox/forma.py`](sandbox/forma.py) + `SKILL.md`)         |
 
 ### Cloudflare Workers / Edge / Browsers
 
-`forma-3d` has zero top-level `node:*` imports. On Cloudflare Workers, the `workerd` export condition automatically selects [`lib/workerd.mjs`](lib/workerd.mjs) (which statically imports `../wasm/forma.wasm` for Wrangler's built-in `CompiledWasm` rule and auto-recovers the cached WASM instance if an isolate ever traps):
+`beiming-forma-3d` has zero top-level `node:*` imports. On Cloudflare Workers, the `workerd` export condition automatically selects [`lib/workerd.mjs`](lib/workerd.mjs) (which statically imports `../wasm/beiming-forma.wasm` for Wrangler's built-in `CompiledWasm` rule and auto-recovers the cached WASM instance if an isolate ever traps):
 
 ```js
 // Cloudflare Worker (zero boilerplate, no nodejs_compat required)
-import { exportMesh } from "forma-3d";
+import { exportMesh } from "beiming-forma-3d";
 
 export default {
   async fetch(req) {
@@ -159,18 +159,18 @@ export default {
 
 ```js
 // Vercel Edge / Netlify Edge / Fastly (import ends in .wasm to match bundler rules)
-import formaWasm from "forma-3d/forma.wasm";
-import { exportMesh } from "forma-3d";
+import formaWasm from "beiming-forma-3d/beiming-forma.wasm";
+import { exportMesh } from "beiming-forma-3d";
 const glb = await exportMesh("a = box(1, 1, 1)", "glb", { wasm: formaWasm });
 
 // Browser / Web Worker
-import { loadForma } from "forma-3d/edge";
-const engine = await loadForma(fetch("/forma.wasm"));
+import { loadForma } from "beiming-forma-3d/edge";
+const engine = await loadForma(fetch("/beiming-forma.wasm"));
 ```
 
 ### No-Network Sandboxes (ChatGPT VM & AWS Lambda Python)
 
-GitHub Releases include static `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl` binaries (`forma` CLI and `forma-server`) plus a single-file offline kit (`forma-sandbox-linux-x86_64.zip` containing `forma`, [`sandbox/forma.py`](sandbox/forma.py), and `SKILL.md`). `sandbox/forma.py` automatically copies the binary to `/tmp/forma` with `chmod +x` when mounted on a `noexec` volume (such as `/mnt/data` in ChatGPT's VM):
+GitHub Releases include static `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl` binaries (`beiming-forma` CLI and `beiming-forma-server`) plus a single-file offline kit (`forma-sandbox-linux-x86_64.zip` containing `forma`, [`sandbox/forma.py`](sandbox/forma.py), and `SKILL.md`). `sandbox/forma.py` automatically copies the binary to `/tmp/forma` with `chmod +x` when mounted on a `noexec` volume (such as `/mnt/data` in ChatGPT's VM):
 
 ```python
 import sys, zipfile
@@ -195,10 +195,10 @@ Start from the [**Documentation Hub (`docs/README.md`)**](docs/README.md) or jum
 | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | Build your first watertight 3D part step by step                   | [Tutorial: Build your first watertight 3D part](docs/tutorials/first-part.md)                        |
 | Connect Claude Code, Cursor, Codex, ChatGPT VM, or local LLMs      | [How to connect AI agents (MCP, CLI, GBNF & Sandboxes)](docs/how-to/connect-ai-agents.md)            |
-| Embed `forma-3d` in Node.js, Cloudflare Workers, Edge, or browsers | [How to embed forma-3d in JS, Edge, and Browsers](docs/how-to/embed-wasm-js.md)                      |
-| Deploy `forma-server`, Docker, AWS Lambda, or offline sandboxes    | [How to deploy Forma (HTTP, Docker, Cloud & Sandboxes)](docs/how-to/deploy-http-server.md)           |
+| Embed `beiming-forma-3d` in Node.js, Cloudflare Workers, Edge, or browsers | [How to embed beiming-forma-3d in JS, Edge, and Browsers](docs/how-to/embed-wasm-js.md)                      |
+| Deploy `beiming-forma-server`, Docker, AWS Lambda, or offline sandboxes    | [How to deploy Forma (HTTP, Docker, Cloud & Sandboxes)](docs/how-to/deploy-http-server.md)           |
 | Author in `mm`/`in` or heal & decimate existing meshes             | [How to work with units and process existing meshes](docs/how-to/units-and-mesh-processing.md)       |
-| CLI flags, exit codes, and native vs WASM parity                   | [Reference: CLI (`forma` and `forma-3d`)](docs/reference/cli.md)                                     |
+| CLI flags, exit codes, and native vs WASM parity                   | [Reference: CLI (`forma` and `beiming-forma-3d`)](docs/reference/cli.md)                                     |
 | `Forma-Pipe`, `Forma-DSL`, units, and format matrix                | [Reference: Language, units, and formats](docs/reference/language-and-formats.md)                    |
 | MCP schemas, JS/TS/Edge API, and HTTP endpoints & limits           | [Reference: MCP, JS/TS/Edge, and HTTP APIs](docs/reference/apis.md)                                  |
 | Design rationale, 6-crate workspace, and transactional kernel      | [Why Forma exists](docs/explanation/why-forma.md) · [Architecture](docs/explanation/architecture.md) |
@@ -267,7 +267,7 @@ Verified across **100 diverse 3D models & assemblies** spanning `um`/`mm`/`cm`/`
 | **Single-Part `inspect(part=...)` (median)**              | 637 tok           | **110 tok**              | **-82.4%**                                |
 | **8-Model CSG Kernel Suite (`perf_bench`, 5-run median)** | 24.11 ms          | **15.25 ms**             | **1.58× faster** (`subdiv_mug` **2.45×**) |
 | **512×512 4-View Studio Render (`render_512px`)**         | 4.67 ms           | **2.81 ms**              | **1.66× faster** (`-39.8%`)               |
-| **Layer A `forma lint` (28-model Track D suite)**         | —                 | **0% FPR · 100% Recall** | **0 extra tokens** on clean `--critique`  |
+| **Layer A `beiming-forma lint` (28-model Track D suite)**         | —                 | **0% FPR · 100% Recall** | **0 extra tokens** on clean `--critique`  |
 
 Full logs and methodology: [`docs/EXTENDED_BENCHMARK_REPORT.md`](docs/EXTENDED_BENCHMARK_REPORT.md) · [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md) · [`bench/results/stress_matrix_100.json`](bench/results/stress_matrix_100.json).
 
@@ -279,7 +279,7 @@ Contributions are welcome! Start here:
 
 - **Contributor Guide:** [`CONTRIBUTING.md`](CONTRIBUTING.md) — build/test commands, crate layout, non-negotiable binary/token/manifold budgets, and design-review process.
 - **Public Roadmap:** [`ROADMAP.md`](ROADMAP.md) — what works today, planned core improvements, opt-in zero-bloat addons, and companion-app boundaries.
-- **Blueprints & RFCs:** [`contribute/`](contribute/README.md) — detailed specs for [`forma-print`](contribute/forma-print.md) (3D printing DFM & multi-color `.3mf`), [`forma-ue`](contribute/forma-ue.md) (UE5 / OpenUSD), [`craftsmanship`](contribute/craftsmanship.md), and [`retopo`](contribute/retopo.md).
+- **Blueprints & RFCs:** [`contribute/`](contribute/README.md) — detailed specs for [`beiming-forma-print`](contribute/beiming-forma-print.md) (3D printing DFM & multi-color `.3mf`), [`forma-ue`](contribute/forma-ue.md) (UE5 / OpenUSD), [`craftsmanship`](contribute/craftsmanship.md), and [`retopo`](contribute/retopo.md).
 
 ---
 

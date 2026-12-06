@@ -6,7 +6,7 @@ Use this guide to connect an AI coding agent, cloud VM, or local LLM to Forma ov
 
 Forma exposes a stdio JSON-RPC 2.0 MCP server (`protocolVersion: "2024-11-05"`) with four tools (`eval`, `inspect`, `tx`, `export`) totaling `721` `o200k` tokens.
 
-### Zero-install setup with npm (`forma-3d-mcp`)
+### Zero-install setup with npm (`beiming-forma-3d-mcp`)
 
 Add the following entry to your MCP client configuration (`.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor, Antigravity `mcp_config.json`, or Codex MCP config):
 
@@ -15,21 +15,21 @@ Add the following entry to your MCP client configuration (`.mcp.json` for Claude
   "mcpServers": {
     "forma": {
       "command": "npx",
-      "args": ["-y", "-p", "forma-3d", "forma-3d-mcp"]
+      "args": ["-y", "-p", "beiming-forma-3d", "beiming-forma-3d-mcp"]
     }
   }
 }
 ```
 
-### Native Rust binary setup (`forma-mcp`)
+### Native Rust binary setup (`beiming-forma-mcp`)
 
-If you built the native workspace (`cargo build --release`), point the client at `target/release/forma-mcp` for lower startup latency (both `forma-mcp` and `forma-3d-mcp` support `.blend` export whenever Blender is installed locally):
+If you built the native workspace (`cargo build --release`), point the client at `target/release/beiming-forma-mcp` for lower startup latency (both `beiming-forma-mcp` and `beiming-forma-3d-mcp` support `.blend` export whenever Blender is installed locally):
 
 ```json
 {
   "mcpServers": {
     "forma": {
-      "command": "/absolute/path/to/forma/target/release/forma-mcp"
+      "command": "/absolute/path/to/forma/target/release/beiming-forma-mcp"
     }
   }
 }
@@ -43,7 +43,7 @@ Send an `initialize` and `tools/list` request to confirm the server responds wit
 printf '%s\n%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-  | npx -y -p forma-3d forma-3d-mcp
+  | npx -y -p beiming-forma-3d beiming-forma-3d-mcp
 ```
 
 Expected result: two JSON-RPC response lines where `id: 2` lists `eval`, `inspect`, `tx`, and `export`.
@@ -65,7 +65,7 @@ Expected result: two JSON-RPC response lines where `id: 2` lists `eval`, `inspec
 Agents with terminal access (Claude Code, Codex, `boat.dev`, E2B, Modal, Daytona) can use the drop-in [`SKILL.md`](../../SKILL.md) file directly with no MCP configuration:
 
 1. Copy [`SKILL.md`](../../SKILL.md) into your agent's skill directory (or keep it at the repository root).
-2. Instruct the agent to fetch the compiled language reference once with `npx forma-3d spec` (or `forma spec` natively) and run every script through `eval --strict`.
+2. Instruct the agent to fetch the compiled language reference once with `npx beiming-forma-3d spec` (or `beiming-forma spec` natively) and run every script through `eval --strict`.
 3. Inspect the exit code in automation: `0` means valid geometry, `3` means strict invariant failure (`WT!=ok` or `NM>0`).
 
 ## Option C: Air-gapped / no-network sandboxes (ChatGPT VM & Custom GPTs)
@@ -92,7 +92,7 @@ print(forma.eval_pipe(
 For `llama.cpp`, `vLLM`, or `XGrammar`, export the embedded `Forma-Pipe` grammar directly from the CLI:
 
 ```bash
-npx forma-3d spec --gbnf > forma_pipe.gbnf
+npx beiming-forma-3d spec --gbnf > forma_pipe.gbnf
 ```
 
 Pass `forma_pipe.gbnf` to your local sampler (for example `--grammar-file forma_pipe.gbnf` in `llama-cli` / `llama-server`) so the model emits syntactically valid `Forma-Pipe` statements on every generation.

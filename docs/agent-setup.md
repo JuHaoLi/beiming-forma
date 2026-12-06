@@ -19,8 +19,8 @@ You are a coding agent with a shell, and the person is in this chat. Forma is a 
 
 Ask these four questions together (some chat UIs cap multi-question prompts at four):
 
-1. **Install mode:** Zero-install npm WASM (`npx -y forma-3d`, ~0.8 MB, works immediately with Node 18+) or native Rust release build (~1.7 MB binary, ~4 ms studio renders, supports local filesystem `load()` and `forma inspect`)?
-2. **Integration:** MCP server (`forma-mcp` / `forma-3d-mcp`), shell CLI (`forma` / `forma-3d`), or both?
+1. **Install mode:** Zero-install npm WASM (`npx -y beiming-forma-3d`, ~0.8 MB, works immediately with Node 18+) or native Rust release build (~1.7 MB binary, ~4 ms studio renders, supports local filesystem `load()` and `beiming-forma inspect`)?
+2. **Integration:** MCP server (`beiming-forma-mcp` / `beiming-forma-3d-mcp`), shell CLI (`forma` / `beiming-forma-3d`), or both?
 3. **Client configuration** (if using MCP or Agent Skills): Which client should be configured — Claude Code, Cursor, Codex, Antigravity, or print the config snippet only without editing files?
 4. **Default model unit:** `mm` (recommended for 3D printing and mechanical CAD) or `m` (default for glTF / web / game engines)?
 
@@ -31,7 +31,7 @@ Ask these four questions together (some chat UIs cap multi-question prompts at f
 Run a non-mutating check for existing Forma binaries and runtimes:
 
 ```sh
-command -v forma && forma --version || true
+command -v forma && beiming-forma --version || true
 command -v node && node -v || true
 command -v cargo && cargo --version || true
 ```
@@ -45,34 +45,34 @@ command -v cargo && cargo --version || true
 
 ## 3. Install or build Forma
 
-### Path A — Zero-install npm WASM (`forma-3d`)
+### Path A — Zero-install npm WASM (`beiming-forma-3d`)
 
-No global install is required. Verify that `npx` can resolve and run `forma-3d`:
+No global install is required. Verify that `npx` can resolve and run `beiming-forma-3d`:
 
 ```sh
-npx -y forma-3d --version
+npx -y beiming-forma-3d --version
 ```
 
 **Check:** Prints `forma <version>` (for example `forma 0.4.4`).
 
-If the person wants a persistent local CLI without `npx` startup overhead, ask before running `npm install -g forma-3d`.
+If the person wants a persistent local CLI without `npx` startup overhead, ask before running `npm install -g beiming-forma-3d`.
 
-### Path B — Native Rust release build (`forma` + `forma-mcp`)
+### Path B — Native Rust release build (`forma` + `beiming-forma-mcp`)
 
 Ask the person where to clone the repo (suggest `~/src/forma`). If that directory already exists, ask before touching or updating it.
 
 ```sh
-git clone https://github.com/beiming/forma.git ~/src/forma
+git clone https://github.com/beiming/beiming-forma.git ~/src/forma
 cd ~/src/forma && cargo build --release
 ```
 
-Record the absolute paths to both binaries (`~/src/forma/target/release/forma` and `~/src/forma/target/release/forma-mcp`) and use those full paths in all later steps unless the person asks to symlink them onto `PATH`.
+Record the absolute paths to both binaries (`~/src/forma/target/release/forma` and `~/src/forma/target/release/beiming-forma-mcp`) and use those full paths in all later steps unless the person asks to symlink them onto `PATH`.
 
 **Check:**
 
 ```sh
-~/src/forma/target/release/forma --version
-~/src/forma/target/release/forma spec | head -n 3
+~/src/forma/target/release/beiming-forma --version
+~/src/forma/target/release/beiming-forma spec | head -n 3
 ```
 
 Prints `forma <version>` and the `Forma-Pipe` header.
@@ -84,8 +84,8 @@ Prints `forma <version>` and the `Forma-Pipe` header.
 Forma's MCP server exposes **4 tools** (`eval`, `inspect`, `tx`, `export`) in under 800 tokens.
 
 Choose the command matching Step 3:
-- **Path A (npm WASM):** command `"npx"`, args `["-y", "-p", "forma-3d", "forma-3d-mcp"]`
-- **Path B (native binary):** command `"/absolute/path/to/forma-mcp"`, args `[]`
+- **Path A (npm WASM):** command `"npx"`, args `["-y", "-p", "beiming-forma-3d", "beiming-forma-3d-mcp"]`
+- **Path B (native binary):** command `"/absolute/path/to/beiming-forma-mcp"`, args `[]`
 
 Before editing any config file, show the exact snippet to the person and wait for approval:
 
@@ -95,29 +95,29 @@ Before editing any config file, show the exact snippet to the person and wait fo
     "mcpServers": {
       "forma": {
         "command": "npx",
-        "args": ["-y", "-p", "forma-3d", "forma-3d-mcp"]
+        "args": ["-y", "-p", "beiming-forma-3d", "beiming-forma-3d-mcp"]
       }
     }
   }
   ```
 - **Claude Code CLI** (ask before running):
   ```sh
-  claude mcp add forma -- npx -y -p forma-3d forma-3d-mcp
+  claude mcp add forma -- npx -y -p beiming-forma-3d beiming-forma-3d-mcp
   ```
 - **Codex (`~/.codex/config.toml`)** (ask before editing):
   ```toml
   [mcp_servers.forma]
   command = "npx"
-  args = ["-y", "-p", "forma-3d", "forma-3d-mcp"]
+  args = ["-y", "-p", "beiming-forma-3d", "beiming-forma-3d-mcp"]
   ```
 
-**Check:** Probe the MCP stdio server directly without touching the person's IDE (replace `npx -y -p forma-3d forma-3d-mcp` with the native `forma-mcp` path for Path B):
+**Check:** Probe the MCP stdio server directly without touching the person's IDE (replace `npx -y -p beiming-forma-3d beiming-forma-3d-mcp` with the native `beiming-forma-mcp` path for Path B):
 
 ```sh
 printf '%s\n%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-  | npx -y -p forma-3d forma-3d-mcp
+  | npx -y -p beiming-forma-3d beiming-forma-3d-mcp
 ```
 
 Confirm the second JSON line lists all 4 tools: `eval`, `inspect`, `tx`, and `export`. Tell the person if their MCP client needs a reload/restart to pick up the new server.
@@ -148,7 +148,7 @@ curl -fsSL https://raw.githubusercontent.com/beiming/forma/main/SKILL.md -o .age
 
 Run a strict flanged-plate build, cross-section query, geometric feature compilation, GLB export, 4-view studio PNG render, and SVG blueprint into `/tmp/forma-setup-check`.
 
-Substitute `<FORMA_CMD>` with either `npx -y forma-3d` (Path A) or `~/src/forma/target/release/forma` (Path B). Use `units("mm")` if the person picked millimeters in Step 1 (scaling dimensions by 10x or keeping meters as below):
+Substitute `<FORMA_CMD>` with either `npx -y beiming-forma-3d` (Path A) or `~/src/forma/target/release/forma` (Path B). Use `units("mm")` if the person picked millimeters in Step 1 (scaling dimensions by 10x or keeping meters as below):
 
 ```sh
 mkdir -p /tmp/forma-setup-check
@@ -168,7 +168,7 @@ EOF
 If on Path B (native CLI), also verify direct mesh feature inspection on the exported `.glb`:
 
 ```sh
-~/src/forma/target/release/forma inspect /tmp/forma-setup-check/flange.glb
+~/src/forma/target/release/beiming-forma inspect /tmp/forma-setup-check/flange.glb
 ```
 
 **Check:**

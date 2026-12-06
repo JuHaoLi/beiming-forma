@@ -328,15 +328,15 @@ def t4_05() -> None:
 
     forma_sz = h.find_forma_bin().stat().st_size
     mcp_sz = h.find_forma_mcp_bin().stat().st_size
-    wasm_sz = (h.REPO_ROOT / "wasm" / "forma.wasm").stat().st_size
-    assert forma_sz == h.BASELINE_SIZES["forma"], f"forma size {forma_sz} != {h.BASELINE_SIZES['forma']}"
-    assert mcp_sz == h.BASELINE_SIZES["forma-mcp"], f"forma-mcp size {mcp_sz} != {h.BASELINE_SIZES['forma-mcp']}"
-    assert wasm_sz == h.BASELINE_SIZES["wasm"], f"wasm/forma.wasm size {wasm_sz} != {h.BASELINE_SIZES['wasm']}"
+    wasm_sz = (h.REPO_ROOT / "wasm" / "beiming-forma.wasm").stat().st_size
+    assert forma_sz == h.BASELINE_SIZES["beiming-forma"], f"forma size {forma_sz} != {h.BASELINE_SIZES['beiming-forma']}"
+    assert mcp_sz == h.BASELINE_SIZES["beiming-forma-mcp"], f"forma-mcp size {mcp_sz} != {h.BASELINE_SIZES['beiming-forma-mcp']}"
+    assert wasm_sz == h.BASELINE_SIZES["wasm"], f"wasm/beiming-forma.wasm size {wasm_sz} != {h.BASELINE_SIZES['wasm']}"
 
     cargo_toml = (h.REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
     m_def = re.search(r"default-members\s*=\s*\[([^\]]*)\]", cargo_toml, re.DOTALL)
     assert m_def is not None, "Cargo.toml missing default-members"
-    assert "forma-print" not in m_def.group(1) and "research" not in m_def.group(1), (
+    assert "beiming-forma-print" not in m_def.group(1) and "research" not in m_def.group(1), (
         f"Cargo.toml default-members must exclude forma-print and research: {m_def.group(1)}"
     )
 

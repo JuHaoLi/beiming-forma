@@ -4,22 +4,22 @@ Forma is a ~1.7 MB native (~0.8 MB WASM) pure-Rust headless 3D polyhedral modeli
 
 ---
 
-## 1. Connect via MCP (`forma-mcp`) — Recommended
+## 1. Connect via MCP (`beiming-forma-mcp`) — Recommended
 
-`forma-mcp` is a stateful stdio JSON-RPC 2.0 server with **4 tools** totaling **~1,000 `o200k` tokens** (including the compact `Forma-Pipe` syntax spec and advertised topic ops), with full Native ↔ WASM (`forma-3d-mcp`) parity, automatic zero-token-when-clean lint on `eval`, and optional `--log <path>` / `FORMA_MCP_LOG` JSONL session journaling.
+`beiming-forma-mcp` is a stateful stdio JSON-RPC 2.0 server with **4 tools** totaling **~1,000 `o200k` tokens** (including the compact `Forma-Pipe` syntax spec and advertised topic ops), with full Native ↔ WASM (`beiming-forma-3d-mcp`) parity, automatic zero-token-when-clean lint on `eval`, and optional `--log <path>` / `FORMA_MCP_LOG` JSONL session journaling.
 
 Build the binary once:
 ```bash
 cargo build --release
 ```
 
-Add to your MCP client config (Claude Code, Cursor, Codex, Antigravity, etc.) — either zero-install via npm (`forma-3d`) or pointing directly at the compiled native binary:
+Add to your MCP client config (Claude Code, Cursor, Codex, Antigravity, etc.) — either zero-install via npm (`beiming-forma-3d`) or pointing directly at the compiled native binary:
 ```json
 {
   "mcpServers": {
     "forma": {
       "command": "npx",
-      "args": ["-y", "-p", "forma-3d", "forma-3d-mcp"]
+      "args": ["-y", "-p", "beiming-forma-3d", "beiming-forma-3d-mcp"]
     }
   }
 }
@@ -37,18 +37,18 @@ Add to your MCP client config (Claude Code, Cursor, Codex, Antigravity, etc.) �
 
 ---
 
-## 2. Use via Shell / Unix CLI (`forma`)
+## 2. Use via Shell / Unix CLI (`beiming-forma`)
 
 If your agent already has a shell tool, you don't even need MCP—pipe scripts directly into `forma`:
 
 ```bash
 # 1. Read the compact zero-shot language spec (~485 o200k tokens) and optional topics
-forma spec
-forma spec --topic deform   # also: curves, uv, remesh, scene
+beiming-forma spec
+beiming-forma spec --topic deform   # also: curves, uv, remesh, scene
 
 # 2. Build, verify watertightness + zero-overhead critique, export CAD/mesh, and render a 4-view preview in ~15 ms
 #    (Add --scene for multi-part scripts so ALL named parts export/render together!)
-forma eval --strict --critique --scene --out part.glb --render preview.png --draw blueprint.svg <<'EOF'
+beiming-forma eval --strict --critique --scene --out part.glb --render preview.png --draw blueprint.svg <<'EOF'
 flange = box(4, 2, 0.4)
   | mat("steel", color=(0.55, 0.68, 0.85), metallic=0.9, roughness=0.25)
   | cut(cyl(0.5, 1))
@@ -57,7 +57,7 @@ section(flange, 0.0)
 EOF
 
 # 3. Standalone deterministic geometric lint + pairwise assembly contact graph
-forma lint --json script.forma
+beiming-forma lint --json script.forma
 ```
 
 Example compact diagnostic returned to the agent (~85 tokens):
@@ -85,8 +85,8 @@ query: section(part, z=0.000): loops=6 area=6.4393 perim=21.4096 xy=[-2.000,-1.0
 For local or self-hosted inference engines (`llama.cpp`, `vLLM`, `XGrammar`), export the formal GBNF grammar directly from the CLI or repo:
 
 ```bash
-forma spec --gbnf > forma_pipe.gbnf
-# or use grammar/forma_pipe.gbnf directly
+beiming-forma spec --gbnf > forma_pipe.gbnf
+# or use grammar/beiming-forma_pipe.gbnf directly
 ```
 
 ---

@@ -941,7 +941,7 @@ def t2_13_1() -> None:
     base = _git_merge_base_main()
     diff = h.run_cmd(["git", "diff", base, "--", "Cargo.lock"])
     assert diff.returncode == 0
-    added = [ln for ln in diff.stdout.splitlines() if ln.startswith("+name = ") and 'forma-print' not in ln]
+    added = [ln for ln in diff.stdout.splitlines() if ln.startswith("+name = ") and 'beiming-forma-print' not in ln]
     assert not added, f"Unexpected new crates added to Cargo.lock: {added}"
 
 
@@ -953,11 +953,11 @@ def t2_13_2() -> None:
         "diff",
         base,
         "--",
-        "crates/forma-core",
-        "crates/forma-lang",
-        "crates/forma-cli",
-        "crates/forma-mcp",
-        "crates/forma-wasm",
+        "crates/beiming-forma-core",
+        "crates/beiming-forma-lang",
+        "crates/beiming-forma-cli",
+        "crates/beiming-forma-mcp",
+        "crates/beiming-forma-wasm",
     ])
     assert diff.returncode == 0
     assert diff.stdout.strip() == "", f"Core crates modified vs merge-base {base}:\n{diff.stdout[:800]}"
@@ -967,16 +967,16 @@ def t2_13_2() -> None:
 def t2_13_3() -> None:
     forma_sz = h.find_forma_bin().stat().st_size
     mcp_sz = h.find_forma_mcp_bin().stat().st_size
-    assert forma_sz == h.BASELINE_SIZES["forma"], f"forma size changed: {forma_sz} != {h.BASELINE_SIZES['forma']}"
-    assert mcp_sz == h.BASELINE_SIZES["forma-mcp"], f"forma-mcp size changed: {mcp_sz} != {h.BASELINE_SIZES['forma-mcp']}"
+    assert forma_sz == h.BASELINE_SIZES["beiming-forma"], f"forma size changed: {forma_sz} != {h.BASELINE_SIZES['beiming-forma']}"
+    assert mcp_sz == h.BASELINE_SIZES["beiming-forma-mcp"], f"forma-mcp size changed: {mcp_sz} != {h.BASELINE_SIZES['beiming-forma-mcp']}"
 
 
-@h.test_case(id="T2-13-4", tier=2, feature_id="#13", title="wasm/forma.wasm size matches baseline (< 800 KB, 0 bloat)", requires=("core_baseline",))
+@h.test_case(id="T2-13-4", tier=2, feature_id="#13", title="wasm/beiming-forma.wasm size matches baseline (< 800 KB, 0 bloat)", requires=("core_baseline",))
 def t2_13_4() -> None:
-    wasm_path = h.REPO_ROOT / "wasm" / "forma.wasm"
-    assert wasm_path.is_file(), "Missing wasm/forma.wasm"
+    wasm_path = h.REPO_ROOT / "wasm" / "beiming-forma.wasm"
+    assert wasm_path.is_file(), "Missing wasm/beiming-forma.wasm"
     sz = wasm_path.stat().st_size
-    assert sz == h.BASELINE_SIZES["wasm"] and sz < 800 * 1024, f"wasm/forma.wasm size={sz}"
+    assert sz == h.BASELINE_SIZES["wasm"] and sz < 800 * 1024, f"wasm/beiming-forma.wasm size={sz}"
 
 
 @h.test_case(id="T2-13-5", tier=2, feature_id="#13", title="Core workspace cargo test --release passes 100%", requires=("core_baseline",))

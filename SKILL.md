@@ -1,5 +1,5 @@
 ---
-name: forma
+name: beiming-forma
 description: Create, modify, inspect, render, and export watertight 3D polyhedral models in milliseconds using Forma (a ~1.7 MB native / ~0.8 MB WASM pure-Rust headless 3D modeling engine). Use whenever a task involves 3D mesh/CAD generation, mechanical parts, gears, enclosures, brackets, threads, lofts, pipes, booleans, .glb/faceted .step/.3mf/.stl/.obj/.blend export, 4-view .png studio previews, or dimensioned .svg engineering blueprints.
 ---
 
@@ -10,13 +10,13 @@ Forma is a lightweight pure-Rust headless 3D modeling engine (~1.7 MB native / ~
 ## 1. Choose Your Interface
 
 ### Option A — MCP Server (preferred for iterative modeling)
-Connect `forma-mcp` (native binary) or `npx -y -p forma-3d forma-3d-mcp` (zero-install WASM via npm):
+Connect `beiming-forma-mcp` (native binary) or `npx -y -p beiming-forma-3d beiming-forma-3d-mcp` (zero-install WASM via npm):
 ```json
 {
   "mcpServers": {
-    "forma": {
+    "beiming-forma": {
       "command": "npx",
-      "args": ["-y", "-p", "forma-3d", "forma-3d-mcp"]
+      "args": ["-y", "-p", "beiming-forma-3d", "beiming-forma-3d-mcp"]
     }
   }
 }
@@ -28,16 +28,16 @@ Exposed tools (4 tools, 900 `o200k` tokens total, Native = WASM parity; optional
 - `export` — Export to `.glb`, `.step`, `.3mf`, `.stl`, `.obj`, `.svg`, `.png` (~2.8 ms studio render), or `.blend` (via local Blender bridge); supports `paths: [...]` batching, `scene: true` multi-part export/render, and `view: "quad|front|back|right|left|top|iso"`.
 
 ### Option B — CLI (single-shot Unix pipes)
-Use either the compiled native binary (`forma`) or the cross-platform npm CLI (`npx -y forma-3d`):
+Use either the compiled native binary (`beiming-forma`) or the cross-platform npm CLI (`npx -y beiming-forma-3d`):
 ```bash
-forma spec                                       # Print ~485-token core language reference
-forma spec --topic deform                        # Load advanced topic: deform | curves | uv | remesh | scene
-forma spec --gbnf                                # Print GBNF grammar for constrained decoding
-forma lint --json script.forma                   # Deterministic Layer A lint + contact graph
+beiming-forma spec                                       # Print ~485-token core language reference
+beiming-forma spec --topic deform                        # Load advanced topic: deform | curves | uv | remesh | scene
+beiming-forma spec --gbnf                                # Print GBNF grammar for constrained decoding
+beiming-forma lint --json script.forma                   # Deterministic Layer A lint + contact graph
 
 # Multi-part export/render: ALWAYS pass --scene to include ALL named parts!
 # (Omitting --scene exports ONLY the last-modified part.)
-forma eval --strict --critique --scene \
+beiming-forma eval --strict --critique --scene \
   --out scene.glb \                              # .glb, .blend, .obj, .3mf, .stl, or .step
   --render preview.png \                         # --view quad|front|back|right|left|top|iso
   --draw blueprint.svg <<'EOF'
@@ -52,9 +52,9 @@ EOF
 Minimize round-trips and output tokens by treating `Forma-Pipe` as a parametric script rather than stepping one primitive per turn:
 
 1. **Batch the whole part or assembly into 1–2 `eval` calls.** Define shared parameters as scalars (which persist across MCP `eval` calls), reuse geometry with `def name(p1, p2=default) = expr` macros and `[expr for i in range(n)]` comprehensions, and prefix temporary cutters/helpers with `_` (`_tmp = ...`) so they stay local and never pollute `scene.parts` or `scene: true` exports.
-2. **Set coordinates (Z-up) and unit upfront.** Numbers default to meters; for mm/in parts, start with `units("mm")` (or `forma eval --unit mm`) so `.3mf`/`.step` open at the right size (`.glb` scales to metres; `.stl`/`.obj` keep model units). Primitives center at `(0, 0, 0)` unless placed with `at=(x,y,z)` or `z0=Z` (`z0=` overrides Z if both are given).
+2. **Set coordinates (Z-up) and unit upfront.** Numbers default to meters; for mm/in parts, start with `units("mm")` (or `beiming-forma eval --unit mm`) so `.3mf`/`.step` open at the right size (`.glb` scales to metres; `.stl`/`.obj` keep model units). Primitives center at `(0, 0, 0)` unless placed with `at=(x,y,z)` or `z0=Z` (`z0=` overrides Z if both are given).
 3. **Skip routine checkpoints.** `eval` with `strict: true` (default) already auto-rolls back on any error or watertightness failure (`WT!=ok`, `NM>0`). Only call `tx(action="checkpoint", tag="...")` before genuinely risky or exploratory edits you may want to discard even if they succeed.
-4. **Verify from the returned diff, then preview once.** Check `WT=ok NM=0`, `bbox`/`size`, `vol`, `genus`, and geometric queries (`clearance(a, b)`, `section(part, z)`) directly in the `eval` output. Preview the full assembly with `export({ path: "preview.png", scene: true })` (MCP) or `forma eval --scene --render preview.png ...` (CLI) — **never boolean-merge (`add`) separate scene parts just to export or preview them together**; `--scene` / `scene: true` exports all named parts with their materials intact.
+4. **Verify from the returned diff, then preview once.** Check `WT=ok NM=0`, `bbox`/`size`, `vol`, `genus`, and geometric queries (`clearance(a, b)`, `section(part, z)`) directly in the `eval` output. Preview the full assembly with `export({ path: "preview.png", scene: true })` (MCP) or `beiming-forma eval --scene --render preview.png ...` (CLI) — **never boolean-merge (`add`) separate scene parts just to export or preview them together**; `--scene` / `scene: true` exports all named parts with their materials intact.
 5. **Clean up & export.** Remove unwanted parts with `del("name")`, then export with `--scene` (CLI) or `scene: true` (MCP) for multi-part assemblies (`.glb`, `.blend`, `.obj`, `.3mf`, `.stl`, `.step`, `.png`, `.svg`). Without `--scene` / `scene: true`, only the last-modified part exports.
 
 ---
@@ -88,7 +88,7 @@ Minimize round-trips and output tokens by treating `Forma-Pipe` as a parametric 
 | `arc_tube(center=(x,y,z), rx=, rz=, start=-90, end=90, r=0.08)` | Curved handle / arc sweep |
 | `tube([(x,y,z), ...], r=0.08)` | Polyline pipe sweep |
 | `text3d("TEXT", height=0.3, depth=0.08)` | Watertight 3D extruded vector text |
-| `load("path.glb\|obj\|stl")` | Import existing `.glb`, `.obj`, or `.stl` mesh (or uploaded asset key in `forma-server`) |
+| `load("path.glb\|obj\|stl")` | Import existing `.glb`, `.obj`, or `.stl` mesh (or uploaded asset key in `beiming-forma-server`) |
 
 ### Operations & Selectors
 - **Booleans:** `add(b, at=)`, `cut(b, at=)`, `intersect(b)` — `at=[...]` runs fast batch CSG.
@@ -108,7 +108,7 @@ Minimize round-trips and output tokens by treating `Forma-Pipe` as a parametric 
   - `del("name")` — remove a named part from the scene.
   - `section(part, z)` — returns 2D cross-section loop count & area at plane `Z`.
   - `clearance(a, b)` — returns exact minimum 3D distance between parts `a` and `b`.
-- **Advanced Topics (load via `forma spec --topic <name>` or MCP `inspect({ topic })`):**
+- **Advanced Topics (load via `beiming-forma spec --topic <name>` or MCP `inspect({ topic })`):**
   - `deform`: `solidify(t, offset=-1.0, open_top=false)`, `deform("bend"|"twist"|"taper"|"curve"|"lattice", ...)`
   - `curves`: `bezier([...])`, `nurbs([...])`, `sweep(profile2d, path3d, scale_end=, twist=)`
   - `uv`: `smooth(angle=35)`, `flat()`, `unwrap()`, `decimate(ratio=)`
@@ -139,7 +139,7 @@ wheel = gear(z2, module=m, h=h, bore=4, z0=0)
   | move(cd, 0, 0)
   | mat("brass", color=(0.82, 0.66, 0.28), metallic=0.88, roughness=0.28)
 ```
-Then render/export both gears together in one call — MCP: `export({ paths: ["gears.png", "gears.glb"], scene: true })`, or CLI: `forma eval --scene --out gears.glb --render gears.png gears.forma`. `_hole` stays local and does not appear in the exported scene.
+Then render/export both gears together in one call — MCP: `export({ paths: ["gears.png", "gears.glb"], scene: true })`, or CLI: `beiming-forma eval --scene --out gears.glb --render gears.png gears.forma`. `_hole` stays local and does not appear in the exported scene.
 
 ### Brushed-Steel 5-Hole Mounting Flange
 ```forma

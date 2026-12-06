@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * forma-3d-mcp — Compact stdio JSON-RPC 2.0 MCP server (4 tools, ~1,000 o200k tokens).
- * Powered by Forma's bundled pure-Rust WebAssembly engine (zero external dependencies).
- * Full parity with native `forma-mcp`: fused `eval(out=[...])`, batched `export(paths=[...])`,
+ * beiming-forma-3d-mcp — Compact stdio JSON-RPC 2.0 MCP server (4 tools, ~1,000 o200k tokens).
+ * Powered by Beiming-Forma's bundled pure-Rust WebAssembly engine (zero external dependencies).
+ * Full parity with native `beiming-forma-mcp`: fused `eval(out=[...])`, batched `export(paths=[...])`,
  * named `view`, single-part `inspect(part=...)`, staleness tracking, and `--log`/`FORMA_MCP_LOG`.
  */
 

@@ -3,16 +3,16 @@
 version = 4
 
 [[package]]
-name = "forma-cli"
+name = "beiming-forma-cli"
 version = "0.4.5"
 dependencies = [
- "forma-core",
- "forma-lang",
+ "beiming-forma-core",
+ "beiming-forma-lang",
  "serde_json",
 ]
 
 [[package]]
-name = "forma-core"
+name = "beiming-forma-core"
 version = "0.4.5"
 dependencies = [
  "serde",
@@ -22,47 +22,47 @@ dependencies = [
 ]
 
 [[package]]
-name = "forma-lang"
+name = "beiming-forma-lang"
 version = "0.4.5"
 dependencies = [
- "forma-core",
+ "beiming-forma-core",
 ]
 
 [[package]]
-name = "forma-mcp"
+name = "beiming-forma-mcp"
 version = "0.4.5"
 dependencies = [
- "forma-core",
- "forma-lang",
+ "beiming-forma-core",
+ "beiming-forma-lang",
  "serde_json",
 ]
 
 [[package]]
-name = "forma-print"
+name = "beiming-forma-print"
 version = "0.4.2"
 dependencies = [
- "forma-core",
- "forma-lang",
+ "beiming-forma-core",
+ "beiming-forma-lang",
  "serde",
  "serde_json",
  "thiserror",
 ]
 
 [[package]]
-name = "forma-server"
+name = "beiming-forma-server"
 version = "0.4.5"
 dependencies = [
- "forma-core",
- "forma-lang",
+ "beiming-forma-core",
+ "beiming-forma-lang",
  "serde_json",
 ]
 
 [[package]]
-name = "forma-wasm"
+name = "beiming-forma-wasm"
 version = "0.4.5"
 dependencies = [
- "forma-core",
- "forma-lang",
+ "beiming-forma-core",
+ "beiming-forma-lang",
  "serde_json",
 ]
 

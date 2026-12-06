@@ -67,15 +67,15 @@ section(flange, 0.0)
   assert.ok(!edgeSrc.includes("node:"), "lib/edge.mjs must contain zero node:* references");
   assert.ok(!workerdSrc.includes("node:"), "lib/workerd.mjs must contain zero node:* references");
   assert.ok(
-    workerdSrc.includes("../wasm/forma.wasm"),
-    "lib/workerd.mjs must statically import ../wasm/forma.wasm (ending in .wasm for Wrangler)"
+    workerdSrc.includes("../wasm/beiming-forma.wasm"),
+    "lib/workerd.mjs must statically import ../wasm/beiming-forma.wasm (ending in .wasm for Wrangler)"
   );
   assert.ok(
     !/^\s*import\s+.*["']node:/m.test(indexSrc),
     "lib/index.mjs must have zero top-level node:* imports"
   );
 
-  const wasmBytes = readFileSync(join(ROOT, "wasm", "forma.wasm"));
+  const wasmBytes = readFileSync(join(ROOT, "wasm", "beiming-forma.wasm"));
   const wasmModule = new WebAssembly.Module(wasmBytes);
   const edgeEngine1 = await loadEdgeForma(wasmModule);
   const edgeEngine2 = await loadEdgeForma(wasmModule);
@@ -142,7 +142,7 @@ section(flange, 0.0)
   const pkgVersion = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf-8")).version;
   const cli = join(ROOT, "bin", "forma.mjs");
   const ver = execFileSync(process.execPath, [cli, "--version"], { encoding: "utf-8" }).trim();
-  assert.equal(ver, `forma ${pkgVersion}`, ver);
+  assert.equal(ver, `beiming-forma ${pkgVersion}`, ver);
 
   const cliGlb = join(tmp, "cli.glb");
   const cliPng = join(tmp, "cli.png");

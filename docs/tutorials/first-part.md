@@ -1,6 +1,6 @@
 # Build your first watertight 3D part
 
-In this tutorial you will create a strictly watertight mounting bracket from scratch using the `forma-3d` WASM CLI, verify its manifold geometry, render a 4-view preview PNG and a 3-view SVG engineering blueprint, and export both a web-ready `.glb` and a millimeter-accurate `.3mf` file for 3D printing.
+In this tutorial you will create a strictly watertight mounting bracket from scratch using the `beiming-forma-3d` WASM CLI, verify its manifold geometry, render a 4-view preview PNG and a 3-view SVG engineering blueprint, and export both a web-ready `.glb` and a millimeter-accurate `.3mf` file for 3D printing.
 
 ## Prerequisites
 
@@ -13,10 +13,10 @@ Create a clean folder for this walkthrough:
 mkdir forma-first-part && cd forma-first-part
 ```
 
-Check that `npx forma-3d` runs cleanly:
+Check that `npx beiming-forma-3d` runs cleanly:
 
 ```bash
-npx -y forma-3d --version
+npx -y beiming-forma-3d --version
 ```
 
 You should see `forma 0.4.5`.
@@ -31,10 +31,10 @@ bracket = box(4, 2, 0.4)
 EOF
 ```
 
-Evaluate the script with `forma-3d eval`:
+Evaluate the script with `beiming-forma-3d eval`:
 
 ```bash
-npx forma-3d eval bracket.forma
+npx beiming-forma-3d eval bracket.forma
 ```
 
 Forma runs with strict manifold checking enabled by default and prints a compact observation:
@@ -71,7 +71,7 @@ EOF
 Run `eval` and emit a `.glb` mesh, a 4-view shaded PNG preview, and a 3-view orthographic SVG drawing in a single command:
 
 ```bash
-npx forma-3d eval bracket.forma \
+npx beiming-forma-3d eval bracket.forma \
   --out bracket.glb \
   --render bracket.png \
   --draw bracket.svg
@@ -118,7 +118,7 @@ EOF
 Evaluate and export directly to `.3mf`:
 
 ```bash
-npx forma-3d eval bracket-mm.forma --out bracket-mm.3mf
+npx beiming-forma-3d eval bracket-mm.forma --out bracket-mm.3mf
 ```
 
 Forma confirms `unit=mm` in the header and embeds `unit="millimeter"` inside the `.3mf` package:
@@ -132,10 +132,10 @@ diff: +bracket (vol=21980.009)
 
 ## What you achieved
 
-You created a verified, strictly watertight 3D part with five through-holes and beveled edges, checked its cross-section mathematically, rendered both a 4-view PNG and an SVG blueprint, and exported `.glb` and millimeter `.3mf` deliverables using only `npx forma-3d`.
+You created a verified, strictly watertight 3D part with five through-holes and beveled edges, checked its cross-section mathematically, rendered both a 4-view PNG and an SVG blueprint, and exported `.glb` and millimeter `.3mf` deliverables using only `npx beiming-forma-3d`.
 
 ## Next steps
 
 - Connect your coding agent to Forma over MCP: [How to connect AI agents](../how-to/connect-ai-agents.md).
-- Embed Forma inside Node.js, Cloudflare Workers, Edge, or browsers: [How to embed forma-3d](../how-to/embed-wasm-js.md).
+- Embed Forma inside Node.js, Cloudflare Workers, Edge, or browsers: [How to embed beiming-forma-3d](../how-to/embed-wasm-js.md).
 - Read how Forma's transactional rollback and invariants work: [Explanation: Architecture](../explanation/architecture.md).

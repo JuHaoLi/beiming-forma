@@ -17,7 +17,7 @@ Forma addresses those failure modes at the kernel level rather than wrapping a d
 
 ### Semantic selectors instead of integer indices
 
-Every primitive and operation in `forma-core` preserves topological lineage and tags faces semantically (`top`, `bottom`, `front`, `back`, `left`, `right`, `hole`, `bevel`, `side`). Edge selectors such as `vertical`, `top_rim`, `outer_rim`, and `sharp` resolve dynamically against current geometry rather than hard-coded vertex numbers. An agent can bevel every vertical corner after five boolean cuts without knowing how many vertices the booleans created.
+Every primitive and operation in `beiming-forma-core` preserves topological lineage and tags faces semantically (`top`, `bottom`, `front`, `back`, `left`, `right`, `hole`, `bevel`, `side`). Edge selectors such as `vertical`, `top_rim`, `outer_rim`, and `sharp` resolve dynamically against current geometry rather than hard-coded vertex numbers. An agent can bevel every vertical corner after five boolean cuts without knowing how many vertices the booleans created.
 
 ### Watertightness as a default invariant, not an afterthought
 
@@ -38,7 +38,7 @@ Forma's [`CONTRIBUTING.md`](../../CONTRIBUTING.md) treats four constraints as no
 - **Small binary footprint (`~1.3–1.8 MB` native, `~0.8 MB` WASM)**: Zero heavy C++ geometry kernels, no GPU driver stack, and no runtime dependencies in the npm package keep cold starts in milliseconds across laptops, edge workers, AWS Lambda, CI containers, and air-gapped VMs.
 - **Sub-800-token MCP surface (`723` `o200k` tokens)**: Every tool schema attached to an MCP session consumes context on every turn of a conversation. Keeping the core MCP interface to four tools (`eval`, `inspect`, `tx`, `export`) and deferring niche operators behind on-demand `inspect(topic)` queries preserves context headroom for actual user tasks.
 - **Strict manifoldness by default**: Opting out of watertightness requires an explicit choice rather than happening silently.
-- **Opt-in crates for specialized surfaces**: Capabilities such as the HTTP microservice (`forma-server`), WebAssembly bindings (`forma-wasm`), and planned domain addons stay outside Cargo's `default-members` so users who only need the core CLI or MCP server never pay their compile-time or dependency cost.
+- **Opt-in crates for specialized surfaces**: Capabilities such as the HTTP microservice (`beiming-forma-server`), WebAssembly bindings (`beiming-forma-wasm`), and planned domain addons stay outside Cargo's `default-members` so users who only need the core CLI or MCP server never pay their compile-time or dependency cost.
 
 ## Further reading
 
