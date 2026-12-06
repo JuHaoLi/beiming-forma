@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opaque-box 4-tier E2E test runner for forma-print."""
+"""Opaque-box 4-tier E2E test runner for beiming-forma-print."""
 
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ def run_dry_run_checks(all_tests: list[h.TestCase]) -> dict[str, Any]:
         if t2_cnt < 5:
             errors.append(f"Feature {fid} has {t2_cnt} < 5 Tier 2 tests")
 
-    # 2. Validate .forma fixtures via core forma eval --strict --json
+    # 2. Validate .forma fixtures via core beiming-forma eval --strict --json
     forma_results: dict[str, str] = {}
     forma_files = sorted(h.FIXTURES_DIR.glob("*.forma"))
     if not forma_files:
@@ -95,11 +95,11 @@ def run_dry_run_checks(all_tests: list[h.TestCase]) -> dict[str, Any]:
                 proc = h.run_forma(["eval", "--strict", "--json"], stdin_text=f'p = load("{spath}")\n')
                 if stl_name == "non_manifold.stl":
                     if proc.returncode == 0:
-                        errors.append("non_manifold.stl unexpectedly passed forma eval --strict")
+                        errors.append("non_manifold.stl unexpectedly passed beiming-forma eval --strict")
                     stl_results[stl_name] = f"expected_non_manifold_ok (tris={info['triangles']})"
                 else:
                     if proc.returncode != 0:
-                        errors.append(f"{stl_name} failed forma eval --strict: {proc.stdout} {proc.stderr}")
+                        errors.append(f"{stl_name} failed beiming-forma eval --strict: {proc.stdout} {proc.stderr}")
                     stl_results[stl_name] = f"ok (tris={info['triangles']}, fmt={info['format']})"
             except Exception as exc:
                 errors.append(f"STL fixture {stl_name}: {exc}")
@@ -117,10 +117,10 @@ def run_dry_run_checks(all_tests: list[h.TestCase]) -> dict[str, Any]:
     try:
         toml_text = (h.REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
         m = re.search(r"default-members\s*=\s*\[(.*?)\]", toml_text, flags=re.S)
-        assert m and "beiming-forma-print" not in m.group(1), "forma-print in Cargo.toml default-members"
+        assert m and "beiming-forma-print" not in m.group(1), "beiming-forma-print in Cargo.toml default-members"
         pkg = json.loads((h.REPO_ROOT / "package.json").read_text(encoding="utf-8"))
         files = pkg.get("files", [])
-        assert not any("research" in f or "forma-print" in f for f in files), f"package.json leak: {files}"
+        assert not any("research" in f or "beiming-forma-print" in f for f in files), f"package.json leak: {files}"
         isolation["ok"] = True
     except Exception as exc:
         isolation["ok"] = False
@@ -247,7 +247,7 @@ def run_live_tests(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run forma-print 4-tier opaque-box E2E test suite.")
+    parser = argparse.ArgumentParser(description="Run beiming-forma-print 4-tier opaque-box E2E test suite.")
     parser.add_argument("--tier", choices=("1", "2", "3", "4", "all"), default="all", help="Select tier to run")
     parser.add_argument("--dry-run", action="store_true", help="Validate suite counts, fixtures, and zero-bloat isolation without running live tests")
     parser.add_argument("--allow-unbuilt", action="store_true", help="Exit 0 even if unbuilt artifacts cause SKIP_NOT_BUILT")

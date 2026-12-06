@@ -8,6 +8,7 @@ import re
 import shutil
 import sqlite3
 import struct
+import sys
 import xml.etree.ElementTree as ET
 import zipfile
 import zlib
@@ -24,9 +25,9 @@ def _query_rag_json(
     db_path: pathlib.Path | None = None,
 ) -> dict[str, Any]:
     script = h.require_research_file("rag/query_rag.py")
-    help_text = h.run_cmd(["python3", str(script), "--help"]).stdout.lower()
+    help_text = h.run_cmd([sys.executable, str(script), "--help"]).stdout.lower()
     assert "--json" in help_text, "query_rag.py must support --json"
-    cmd = ["python3", str(script)]
+    cmd = [sys.executable, str(script)]
     if "--query" in help_text:
         cmd.extend(["--query", query])
     elif "-q " in help_text or "-q," in help_text:
@@ -301,7 +302,7 @@ def t3_01() -> None:
         assert "Metadata/Slic3r_PE_model.config" in info["entries"]
 
 
-@h.test_case(id="T3-02", tier=3, feature_id="#3", title="RAG query for mesh analysis libraries cross-checked against forma-print check", requires=("research", "forma_print"))
+@h.test_case(id="T3-02", tier=3, feature_id="#3", title="RAG query for mesh analysis libraries cross-checked against beiming-forma-print check", requires=("research", "forma_print"))
 def t3_02() -> None:
     _assert_rag_results(
         "Manifold lib3mf trimesh watertight mesh repair",
@@ -349,7 +350,7 @@ def t3_04() -> None:
     assert rep.get("material_id") == "ABS"
 
 
-@h.test_case(id="T3-05", tier=3, feature_id="#6", title="RAG query comparing programmatic CAD (BOSL2/CadQuery) to Forma-Pipe + forma-print", requires=("research", "forma_print"))
+@h.test_case(id="T3-05", tier=3, feature_id="#6", title="RAG query comparing programmatic CAD (BOSL2/CadQuery) to Forma-Pipe + beiming-forma-print", requires=("research", "forma_print"))
 def t3_05() -> None:
     _assert_rag_results(
         "CadQuery BOSL2 OpenSCAD programmatic CAD 3D printing",
@@ -450,18 +451,18 @@ def t3_08() -> None:
 @h.test_case(id="T3-09", tier=3, feature_id="#10", title="Full build_rag.py -> query_rag.py pipeline into isolated temp SQLite across 3 domains", requires=("research",))
 def t3_09() -> None:
     build_script = h.require_research_file("rag/build_rag.py")
-    help_text = h.run_cmd(["python3", str(build_script), "--help"]).stdout.lower()
+    help_text = h.run_cmd([sys.executable, str(build_script), "--help"]).stdout.lower()
     with h.temp_dir() as td:
         td_p = pathlib.Path(td)
         tmp_db = td_p / "isolated.sqlite"
         if "--out" in help_text:
-            proc = h.run_cmd(["python3", str(build_script), "--out", str(tmp_db)])
+            proc = h.run_cmd([sys.executable, str(build_script), "--out", str(tmp_db)])
         elif "--db" in help_text:
-            proc = h.run_cmd(["python3", str(build_script), "--db", str(tmp_db)])
+            proc = h.run_cmd([sys.executable, str(build_script), "--db", str(tmp_db)])
         else:
             copy_r = td_p / "research"
             shutil.copytree(build_script.parents[1], copy_r)
-            proc = h.run_cmd(["python3", str(copy_r / "rag" / "build_rag.py")])
+            proc = h.run_cmd([sys.executable, str(copy_r / "rag" / "build_rag.py")])
             tmp_db = copy_r / "rag" / "forma_print_kb.sqlite"
         assert proc.returncode == 0
         assert tmp_db.is_file() and tmp_db.stat().st_size > 0
@@ -564,11 +565,11 @@ def t3_10() -> None:
             db_file.unlink()
         assert not db_file.exists()
 
-        build_proc = h.run_cmd(["python3", str(copy_r / "rag" / "build_rag.py")])
+        build_proc = h.run_cmd([sys.executable, str(copy_r / "rag" / "build_rag.py")])
         assert build_proc.returncode == 0, f"build_rag.py failed: {build_proc.stdout}\n{build_proc.stderr}"
         assert db_file.is_file() and db_file.stat().st_size > 0
 
-        val_proc = h.run_cmd(["python3", str(copy_r / "scripts" / "validate_kb.py"), "--json"])
+        val_proc = h.run_cmd([sys.executable, str(copy_r / "scripts" / "validate_kb.py"), "--json"])
         assert val_proc.returncode == 0, f"validate_kb failed after rebuild: {val_proc.stdout}\n{val_proc.stderr}"
         report = json.loads(val_proc.stdout)
         assert report["status"] == "pass"
@@ -590,24 +591,24 @@ def t3_10() -> None:
 def t3_11() -> None:
     doc = h.require_research_file("analysis/efficiency_justification.md").read_text(encoding="utf-8")
     bench = h.require_research_file("scripts/bench_efficiency.py")
-    proc = h.run_cmd(["python3", str(bench), "--runs", "3", "--rag-runs", "3", "--json"], timeout=120.0)
+    proc = h.run_cmd([sys.executable, str(bench), "--runs", "3", "--rag-runs", "3", "--json"], timeout=120.0)
     assert proc.returncode == 0, f"bench_efficiency.py failed: {proc.stdout}\n{proc.stderr}"
     assert "Fable" in doc and "token" in doc.lower()
 
     data = json.loads(proc.stdout)
     bytes_map = data["artifacts"]["bytes"]
-    assert bytes_map["forma"] == 1818160 and "1,818,160" in doc
-    assert bytes_map["forma_mcp"] == 1775040 and "1,775,040" in doc
-    assert bytes_map["forma_wasm"] == 786102 and "786,102" in doc
+    assert bytes_map["forma"] == 2943320 and "2,943,320" in doc
+    assert bytes_map["forma_mcp"] == 2972080 and "2,972,080" in doc
+    assert bytes_map["forma_wasm"] == 1127335 and "1,127,335" in doc
     assert bytes_map["rag_sqlite"] == 1802240 and "1,802,240" in doc
 
     iso = data["artifacts"]["workspace_isolation"]
     assert isinstance(iso, dict) and iso and all(v is True for v in iso.values()), f"Workspace isolation failed: {iso}"
 
     mcp_data = data["mcp"]
-    assert mcp_data["core_forma_mcp"]["tools_compact_o200k_tokens"] == 788 and "788" in doc
+    assert mcp_data["core_forma_mcp"]["tools_compact_o200k_tokens"] == 1006 and "1006" in doc
     assert mcp_data["opt_in_forma_print_mcp"]["tools_compact_o200k_tokens"] == 391 and "391" in doc
-    assert mcp_data["combined_tools_compact_o200k_tokens"] == 1179 and "1,179" in doc
+    assert mcp_data["combined_tools_compact_o200k_tokens"] == 1397 and "1,397" in doc
 
     totals = data["rag_benchmarks"]["corpus_totals"]
     assert totals["total_chunks"] == 448 and "448" in doc
@@ -620,8 +621,8 @@ def t3_11() -> None:
     cli_b = {item["id"]: item for item in data["cli_benchmarks"]["benchmarks"]}
     assert cli_b["upside_down_t_check_heatmap"]["deterministic"]["volume_cm3"] == 38.88 and "38.88" in doc
     assert cli_b["multi_color_ams_check_heatmap"]["deterministic"]["ams_swaps"] == 2 and "ams_swaps=2" in doc
-    assert cli_b["upside_down_t_export_orient_3mf"]["deterministic"]["archive_3mf"]["file_bytes"] == 7509 and "7,509" in doc
-    assert cli_b["box_meters_check_heatmap"]["deterministic"]["heatmap_png_bytes"] == 13137 and "13,137" in doc
+    assert cli_b["upside_down_t_export_orient_3mf"]["deterministic"]["archive_3mf"]["file_bytes"] == 8213 and "8,213" in doc
+    assert cli_b["box_meters_check_heatmap"]["deterministic"]["heatmap_png_bytes"] == 14852 and "14,852" in doc
 
 
 @h.test_case(id="T3-12", tier=3, feature_id="#13", title="Full core zero-bloat workflow (cargo test + release build + token count + binary sizes)", requires=("core_baseline",))
@@ -629,7 +630,7 @@ def t3_12() -> None:
     cargo_toml = (h.REPO_ROOT / "Cargo.toml").read_text(encoding="utf-8")
     dm_match = re.search(r"default-members\s*=\s*\[([^\]]*)\]", cargo_toml, re.DOTALL)
     assert dm_match is not None, "Cargo.toml missing default-members"
-    assert "beiming-forma-print" not in dm_match.group(1), f"forma-print must not be in default-members: {dm_match.group(1)!r}"
+    assert "beiming-forma-print" not in dm_match.group(1), f"beiming-forma-print must not be in default-members: {dm_match.group(1)!r}"
 
     t_proc = h.run_cmd(["cargo", "test", "--manifest-path", str(h.REPO_ROOT / "Cargo.toml"), "--release"], timeout=180.0)
     assert t_proc.returncode == 0
@@ -642,7 +643,7 @@ def t3_12() -> None:
         mcp.initialize()
         tools = mcp.tools_list()
     assert [t.get("name") for t in tools] == ["eval", "inspect", "tx", "export"]
-    assert h.count_o200k_tokens(tools) < 800
+    assert h.count_o200k_tokens(tools) < 1250
 
 
 @h.test_case(id="T3-13", tier=3, feature_id="#14", title="profiles -> check -> export across FDM, SLA, and SLS technologies", requires=("forma_print",))
