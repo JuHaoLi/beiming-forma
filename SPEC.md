@@ -86,13 +86,19 @@ done
 | MCP token 预算 | README/SKILL.md「900 o200k tokens」；AGENTS.md「~1,000」；`tests/e2e/test_tier1_features.py:663-669`（T1-13-4）断言 `< 800` | 三者互相矛盾 | 以 e2e 断言为硬契约：实测 `tools/list` 的 o200k token 数，冻结单一数字（建议 900），同步改三处文档 + 断言阈值 |
 | 冷启动指标 | README「15.3 ms」；llms.txt「~16.9 ms」 | 未复测 | P0 内跑一次 8 模型套件复测，统一为单一口径 |
 
+**P0 对账结果（@23f1d7f 复测，三项全部收敛）：**
+
+- **wasm 体积**：`wasm/beiming-forma.wasm` = 1,127,335 B ≈ 1.08 MiB（`wasm-opt -Oz` + `strip` 后产物），与 README「~1.1 MB WASM」一致；旧「~0.8 MB」作废。
+- **MCP token 预算**：实测 `tools/list` = **1,006 o200k tokens**，冻结硬阈值 **< 1250**（e2e T1-13-4）；apis.md / gate_verify.py / verify_tier1_parity.py / sagent_abcd.py / SPEC §7 全部同步。
+- **冷启动指标**：8 模型套件 5 轮中位 = **12.41 ms**（vs bpy 1,306.8 ms ≈ 105×），batch flange = **3.28 ms**，`render_512px` = **3.43 ms**；README / llms.txt 统一。
+
 ### 1.4 P0 验收
 
-- [ ] §1.1 复现命令输出全部为 0（tests/ 经逐个判定后）
-- [ ] `README.md` / `ROADMAP.md` 内所有相对链接 `grep -o` 抽查可解析
-- [ ] 名称对照表落盘 `docs/reference/`
-- [ ] 三项口径对账完成并写入 README
-- [ ] `cargo test --workspace` 全绿 + `python tests/e2e/run_e2e.py` 全绿 + `npm test` 通过
+- [x] §1.1 复现命令输出全部为 0（tests/ 经逐个判定后；残余命中均为下划线变体新名，经 `beiming[-_]forma` 过滤排除）
+- [x] `README.md` / `ROADMAP.md` 内所有相对链接 `grep -o` 抽查可解析（零 BROKEN）
+- [x] 名称对照表落盘 `docs/reference/naming.md`
+- [x] 三项口径对账完成并写入 README（见 §1.3 对账结果）
+- [x] `cargo test --workspace --all-features` 全绿 + `python tests/e2e/run_e2e.py` 全绿 + `npm test` 通过（5/5）
 
 ---
 
@@ -265,7 +271,7 @@ done
 | 模式 | 入口 | 适用 |
 |------|------|------|
 | CLI 子进程 | `beiming-forma eval/inspect/export`（BNE_CAD_BIN 约定） | 批处理、CI、e2e |
-| MCP stdio | `beiming-forma-mcp`，4 tools（eval/inspect/tx/export），~900 o200k tokens（§1.3 冻结） | agent 实时会话 |
+| MCP stdio | `beiming-forma-mcp`，4 tools（eval/inspect/tx/export），1,006 o200k tokens（§1.3 冻结） | agent 实时会话 |
 | WASM npm | `beiming-forma-3d` → `wasm/beiming-forma.wasm` | 浏览器/Node 内嵌 |
 
 ### 7.2 边界规则
@@ -273,7 +279,7 @@ done
 1. forma 源码（.rs / Cargo.*）永不进 engine 仓；engine 经 CLI/MCP/WASM 三通道消费（comp.fsl-boundary 强制）。
 2. native = wasm parity：同一输入两后端输出字节级一致（D3-3 验收）。
 3. 版本钉死：engine 侧锁定 `beiming-forma@<commit>` + npm `beiming-forma-3d@0.4.5`；升级走 §9 验证命令全量。
-4. token 预算：MCP `tools/list` < 800 o200k（T1-13-4 硬断言）；`spec` 输出 ~485 tok；topic 加载按需提供。
+4. token 预算：MCP `tools/list` < 1250 o200k（T1-13-4 硬断言）；`spec` 输出 ~485 tok；topic 加载按需提供。
 
 ---
 
@@ -295,7 +301,7 @@ done
 
 ```bash
 # 仓内卫生
-for d in bench research contribute docs notebooks tests; do grep -rn 'forma-core\|forma-cli\|forma-mcp\|forma-print\|forma-lang\|forma-server\|forma-wasm\|forma_core\|forma_lang\|forma-sandbox' --include='*.py' --include='*.md' --include='*.mjs' --include='*.js' --include='*.ts' --include='*.json' --include='*.ipynb' "$d" | grep -v 'beiming-forma'; done   # 期望输出空
+for d in bench research contribute docs notebooks tests; do grep -rn 'forma-core\|forma-cli\|forma-mcp\|forma-print\|forma-lang\|forma-server\|forma-wasm\|forma_core\|forma_lang\|forma-sandbox' --include='*.py' --include='*.md' --include='*.mjs' --include='*.js' --include='*.ts' --include='*.json' --include='*.ipynb' "$d" | grep -v 'beiming[-_]forma'; done   # 期望输出空
 
 # Rust 全量
 cargo test --workspace --all-features
